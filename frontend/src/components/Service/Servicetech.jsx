@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const Servicetech = () => {
   // SVG Icon components with #2563EB color
@@ -52,7 +53,7 @@ const Servicetech = () => {
       borderColor: "hover:border-blue-300",
       textColor: "text-blue-600",
       hoverShadow: "hover:shadow-blue-100/50",
-      link: "/service/web-development"
+      link: "/services/web-development"
     },
     {
       id: 2,
@@ -67,7 +68,7 @@ const Servicetech = () => {
       borderColor: "hover:border-purple-300",
       textColor: "text-purple-600",
       hoverShadow: "hover:shadow-purple-100/50",
-      link: "#mobile-app-development"
+      link: "/services/mobile-app-development"
     },
     {
       id: 3,
@@ -82,7 +83,7 @@ const Servicetech = () => {
       borderColor: "hover:border-emerald-300",
       textColor: "text-emerald-600",
       hoverShadow: "hover:shadow-emerald-100/50",
-      link: "#ui-ux-design"
+      link: "/services/ui-ux-design"
     },
     {
       id: 4,
@@ -97,7 +98,7 @@ const Servicetech = () => {
       borderColor: "hover:border-orange-300",
       textColor: "text-orange-600",
       hoverShadow: "hover:shadow-orange-100/50",
-      link: "#ai-chatbot-integration"
+      link: "/services/ai-chatbot-integration"
     },
     {
       id: 5,
@@ -112,7 +113,7 @@ const Servicetech = () => {
       borderColor: "hover:border-rose-300",
       textColor: "text-rose-600",
       hoverShadow: "hover:shadow-rose-100/50",
-      link: "#business-automation"
+      link: "/services/business-automation"
     },
     {
       id: 6,
@@ -127,7 +128,7 @@ const Servicetech = () => {
       borderColor: "hover:border-indigo-300",
       textColor: "text-indigo-600",
       hoverShadow: "hover:shadow-indigo-100/50",
-      link: "#seo-services"
+      link: "/services/seo-services"
     },
     {
       id: 7,
@@ -142,7 +143,7 @@ const Servicetech = () => {
       borderColor: "hover:border-cyan-300",
       textColor: "text-cyan-600",
       hoverShadow: "hover:shadow-cyan-100/50",
-      link: "#digital-marketing"
+      link: "/services/digital-marketing"
     },
     {
       id: 8,
@@ -157,7 +158,7 @@ const Servicetech = () => {
       borderColor: "hover:border-fuchsia-300",
       textColor: "text-fuchsia-600",
       hoverShadow: "hover:shadow-fuchsia-100/50",
-      link: "#custom-software-development"
+      link: "/services/custom-software-development"
     },
   ];
 
@@ -206,12 +207,12 @@ const Servicetech = () => {
                 {service.description}
               </p>
               <div className="mt-5 pt-4 border-t border-slate-100 w-full">
-                <a 
-                  href={service.link}
+                <Link 
+                  to={service.link}
                   className={`text-sm font-semibold text-[#0B1B52] uppercase tracking-wider flex items-center gap-2 group-hover:gap-3 transition-all duration-300 hover:text-[#2563EB]`}
                 >
                   Explore →
-                </a>
+                </Link>
               </div>
             </div>
           ))}

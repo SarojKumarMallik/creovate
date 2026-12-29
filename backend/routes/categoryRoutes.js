@@ -7,25 +7,18 @@ import {
   deleteCategory,
   getCategoryStats,
 } from "../controllers/categoryController.js";
+import { requireAdminAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
-// Get category statistics
-router.get("/stats", getCategoryStats);
-
-// Get all categories with pagination and filters
+// Public read routes
 router.get("/", getCategories);
 
-// Get single category
-router.get("/:id", getCategoryById);
-
-// Create new category
-router.post("/", createCategory);
-
-// Update category
-router.put("/:id", updateCategory);
-
-// Delete category
-router.delete("/:id", deleteCategory);
+// Protected admin routes
+router.get("/stats", requireAdminAuth, getCategoryStats);
+router.get("/:id", requireAdminAuth, getCategoryById);
+router.post("/", requireAdminAuth, createCategory);
+router.put("/:id", requireAdminAuth, updateCategory);
+router.delete("/:id", requireAdminAuth, deleteCategory);
 
 export default router;

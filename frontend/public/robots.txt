@@ -1,3 +1,18 @@
+# Standard Search Engine Crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# AI Search & Citation Crawlers (user-triggered retrieval / discovery)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Default Policy
 User-agent: *
 Allow: /
 

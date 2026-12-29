@@ -48,15 +48,15 @@ const Fqasection = () => {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <p className="text-orange-500 font-semibold tracking-widest uppercase text-lg mb-3">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-orange-100 text-orange-600 font-bold tracking-wider uppercase text-xs mb-3">
             Frequently Asked Questions
-          </p>
+          </span>
 
-          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
             Everything You Need to <span className="text-orange-500">Know</span>
           </h2>
 
-          
+
         </motion.div>
 
         {/* FAQ List */}
@@ -69,17 +69,16 @@ const Fqasection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
               viewport={{ once: true }}
-              className={`overflow-hidden rounded-3xl border backdrop-blur-sm transition-all duration-300 ${
-                active === index
+              className={`overflow-hidden rounded-3xl border backdrop-blur-sm transition-all duration-300 ${active === index
                   ? "border-orange-400 bg-gradient-to-r from-orange-50 to-white shadow-2xl shadow-orange-100"
                   : "border-gray-200 bg-white hover:border-orange-300 hover:shadow-xl hover:-translate-y-1"
-              }`}
+                }`}
             >
               <button
                 onClick={() => toggleFAQ(index)}
-                className="w-full flex items-center justify-between p-6 md:p-7 text-left cursor-pointer"
+                className="w-full flex items-center justify-between p-5 md:p-6 text-left cursor-pointer"
               >
-                <h3 className="text-lg md:text-xl font-semibold text-gray-900 pr-4">
+                <h3 className="text-sm sm:text-base font-bold text-gray-900 pr-4">
                   {faq.question}
                 </h3>
 
@@ -88,7 +87,7 @@ const Fqasection = () => {
                   transition={{ duration: 0.3 }}
                   className="flex-shrink-0"
                 >
-                  <ChevronDown className="w-6 h-6 text-orange-500" />
+                  <ChevronDown className="w-5 h-5 text-orange-500" />
                 </motion.div>
               </button>
 
@@ -100,8 +99,8 @@ const Fqasection = () => {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="px-6 md:px-7 pb-6 border-t border-orange-100">
-                      <p className="pt-5 text-gray-600 leading-relaxed text-base md:text-lg">
+                    <div className="px-5 md:px-6 pb-5 border-t border-orange-100">
+                      <p className="pt-4 text-gray-600 leading-relaxed text-sm sm:text-base">
                         {faq.answer}
                       </p>
                     </div>
@@ -112,7 +111,7 @@ const Fqasection = () => {
           ))}
         </div>
 
-        
+
       </div>
     </section>
   );

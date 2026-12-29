@@ -98,23 +98,20 @@ const Aboutprogress = () => {
      
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with 3D Text Effect */}
-        <div className="text-center mb-12 md:mb-16 transform perspective-1000">
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-600 to-orange-600 rounded-full px-5 py-2 shadow-xl mb-5 transform hover:scale-105 transition-transform duration-300">
-           
-            <span className="text-white text-sm font-semibold tracking-wide">OUR JOURNEY</span>
+        {/* Section Header */}
+        <div className="text-center mb-10 md:mb-12">
+          <div className="inline-flex items-center gap-2 bg-orange-100 border border-orange-200 rounded-full px-4 py-1.5 mb-3">
+            <span className="text-orange-600 text-xs font-bold uppercase tracking-wider">OUR JOURNEY</span>
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 transform hover:translate-z-10 transition-transform duration-500">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3">
             The Path of{" "}
-            <span className="bg-gradient-to-r from-orange-600 via-orange-600 to-orange-600 bg-clip-text text-transparent relative inline-block">
+            <span className="text-orange-500">
               Our Progress
-              <div className="absolute -bottom-2 left-0 right-0 h-1 bg-gradient-to-r from-orange-600 via-orange-600 to-orange-600 rounded-full transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
             </span>
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto text-lg">
+          <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
             Explore the key technological epochs that define our corporate evolution
           </p>
-          
         </div>
 
         {/* 3D Timeline */}
@@ -167,12 +164,12 @@ const Aboutprogress = () => {
                   </div>
                   
                   {/* Title */}
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-gray-900 group-hover:to-gray-600 group-hover:bg-clip-text transition-all duration-300">
+                  <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-2">
                     {milestone.title}
                   </h3>
                   
                   {/* Description */}
-                  <p className="text-sm md:text-base text-gray-600 leading-relaxed mb-4">
+                  <p className="text-sm text-gray-600 leading-relaxed mb-4">
                     {milestone.description}
                   </p>
 

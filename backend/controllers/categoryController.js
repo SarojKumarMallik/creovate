@@ -1,17 +1,26 @@
 import Category from "../models/Category.js";
 
+const escapeRegex = (str = "") =>
+  str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const isValidObjectId = (id = "") => /^[0-9a-fA-F]{24}$/.test(id);
+
 // Get all categories
 export const getCategories = async (req, res) => {
   try {
-    const { search, status, page = 1, limit = 10 } = req.query;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const status = typeof req.query.status === "string" ? req.query.status.trim() : "";
+    const pageNum = Math.max(1, Number(req.query.page) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
 
     const query = {};
 
-    // Search filter
+    // Search filter (escaped against ReDoS)
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { description: { $regex: search, $options: "i" } },
+        { name: { $regex: safeSearch, $options: "i" } },
+        { description: { $regex: safeSearch, $options: "i" } },
       ];
     }
 
@@ -20,12 +29,12 @@ export const getCategories = async (req, res) => {
       query.status = status;
     }
 
-    const skip = (Number(page) - 1) * Number(limit);
+    const skip = (pageNum - 1) * limitNum;
 
     const categories = await Category.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(Number(limit));
+      .limit(limitNum);
 
     const total = await Category.countDocuments(query);
 
@@ -34,9 +43,9 @@ export const getCategories = async (req, res) => {
       data: categories,
       pagination: {
         total,
-        page: Number(page),
-        limit: Number(limit),
-        totalPages: Math.ceil(total / Number(limit)),
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum),
       },
     });
   } catch (error) {
@@ -53,6 +62,13 @@ export const getCategories = async (req, res) => {
 export const getCategoryById = async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category ID format",
+      });
+    }
 
     const category = await Category.findById(id);
 
@@ -92,9 +108,9 @@ export const createCategory = async (req, res) => {
       });
     }
 
-    // Check if category already exists (case insensitive)
+    // Check if category already exists (case insensitive, regex-safe)
     const existingCategory = await Category.findOne({
-      name: { $regex: new RegExp(`^${name}$`, "i") },
+      name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, "i") },
     });
 
     if (existingCategory) {
@@ -166,7 +182,7 @@ export const updateCategory = async (req, res) => {
     // Check if name is being changed and if it already exists
     if (name && name.trim() !== "" && name !== category.name) {
       const existingCategory = await Category.findOne({
-        name: { $regex: new RegExp(`^${name}$`, "i") },
+        name: { $regex: new RegExp(`^${escapeRegex(name.trim())}$`, "i") },
       });
       if (existingCategory) {
         return res.status(400).json({
@@ -224,6 +240,13 @@ export const updateCategory = async (req, res) => {
 export const deleteCategory = async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category ID format",
+      });
+    }
 
     const category = await Category.findById(id);
     if (!category) {

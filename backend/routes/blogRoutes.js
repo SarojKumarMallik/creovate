@@ -1,29 +1,28 @@
-const express = require('express');
+import express from "express";
+import {
+  createBlog,
+  getAllBlogs,
+  getBlogById,
+  getBlogBySlug,
+  updateBlog,
+  deleteBlog,
+  getStats,
+} from "../controllers/blogController.js";
+import upload from "../middleware/upload.js";
+import processImage from "../middleware/imageProcessor.js";
+import { requireAdminAuth } from "../middleware/auth.js";
+
 const router = express.Router();
-const blogController = require('../controllers/blogController');
-const upload = require('../middleware/upload');
-const processImage = require('../middleware/imageProcessor');
 
-// Routes - ORDER MATTERS! Place specific routes before generic ones
-router.get('/stats', blogController.getStats);
-router.get('/slug/:slug', blogController.getBlogBySlug);
-router.get('/', blogController.getAllBlogs);
-router.get('/:id', blogController.getBlogById);
+// Public read routes
+router.get("/slug/:slug", getBlogBySlug);
+router.get("/", getAllBlogs);
 
-router.post(
-  '/',
-  upload.single('image'),
-  processImage,
-  blogController.createBlog
-);
+// Protected admin routes
+router.get("/stats", requireAdminAuth, getStats);
+router.get("/:id", requireAdminAuth, getBlogById);
+router.post("/", requireAdminAuth, upload.single("image"), processImage, createBlog);
+router.put("/:id", requireAdminAuth, upload.single("image"), processImage, updateBlog);
+router.delete("/:id", requireAdminAuth, deleteBlog);
 
-router.put(
-  '/:id',
-  upload.single('image'),
-  processImage,
-  blogController.updateBlog
-);
-
-router.delete('/:id', blogController.deleteBlog);
-
-module.exports = router;
+export default router;

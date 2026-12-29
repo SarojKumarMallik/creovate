@@ -25,13 +25,13 @@ const storage = multer.diskStorage({
   },
 });
 
-// File filter
+// File filter (SVG excluded to prevent stored XSS)
 const fileFilter = function (req, file, cb) {
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error("Invalid file type. Only JPEG, PNG, WebP, GIF, and SVG are allowed."), false);
+    cb(new Error("Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed."), false);
   }
 };
 
@@ -82,8 +82,8 @@ export const uploadImage = async (req, res) => {
       fs.unlinkSync(filePath);
     }
 
-    // Generate URL
-    const baseUrl = process.env.BASE_URL || "http://localhost:5000";
+    // Return relative path unless BASE_URL is explicitly configured
+    const baseUrl = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/$/, "") : "";
     const imageUrl = `${baseUrl}/uploads/blogs/${path.basename(outputPath)}`;
 
     console.log("Image uploaded successfully:", imageUrl);

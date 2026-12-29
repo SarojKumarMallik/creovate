@@ -62,11 +62,10 @@ const FAQSection = () => {
                   )}
                 </span>
               </button>
-              
+
               <div
-                className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${
-                  activeIndex === index ? 'max-h-96 pb-6' : 'max-h-0'
-                }`}
+                className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${activeIndex === index ? 'max-h-96 pb-6' : 'max-h-0'
+                  }`}
               >
                 <p className="text-gray-600 leading-relaxed">
                   {faq.answer}

@@ -1,22 +1,41 @@
-const Blog = require('../models/Blog');
-const slugify = require('slugify');
-const fs = require('fs');
-const path = require('path');
+import Blog from "../models/Blog.js";
+import slugify from "slugify";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
-// Helper function to generate unique slug
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const UPLOADS_ROOT = path.resolve(__dirname, "..", "uploads");
+
+const escapeRegex = (str = "") =>
+  str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const isValidObjectId = (id = "") => /^[0-9a-fA-F]{24}$/.test(id);
+
+// Safely remove files only if strictly inside backend/uploads
+const safeUnlinkUpload = (imagePath) => {
+  if (!imagePath || typeof imagePath !== "string") return;
+  if (/^https?:\/\//i.test(imagePath)) return;
+  const relative = imagePath.replace(/^\/+/, "");
+  const resolved = path.resolve(__dirname, "..", relative);
+  if (!resolved.startsWith(UPLOADS_ROOT + path.sep)) return;
+  if (fs.existsSync(resolved)) {
+    fs.unlinkSync(resolved);
+  }
+};
+
 const generateUniqueSlug = async (title) => {
   let slug = slugify(title, {
     lower: true,
     strict: true,
     remove: /[*+~.()'"!:@]/g,
   });
-  
-  // Ensure slug is not empty
+
   if (!slug) {
-    slug = 'blog-' + Date.now();
+    slug = "blog-" + Date.now();
   }
 
-  // Check if slug exists
   let existingBlog = await Blog.findOne({ slug });
   let counter = 1;
   const baseSlug = slug;
@@ -32,100 +51,105 @@ const generateUniqueSlug = async (title) => {
 
 // @desc    Create a new blog
 // @route   POST /api/blogs
-// @access  Public
-exports.createBlog = async (req, res) => {
+export const createBlog = async (req, res) => {
   try {
-    const { title, category, content, metaTitle, metaKeywords, metaDescription, status } = req.body;
+    const {
+      title,
+      category,
+      content,
+      metaTitle,
+      metaKeywords,
+      metaDescription,
+      metaSchema,
+      status,
+    } = req.body;
 
-    // Validate required fields
     if (!title || !category || !content) {
+      if (req.file) safeUnlinkUpload(`/uploads/${req.file.filename}`);
       return res.status(400).json({
         success: false,
-        message: 'Title, category, and content are required fields',
+        message: "Title, category, and content are required fields",
       });
     }
 
-    // Generate unique slug
     const slug = await generateUniqueSlug(title);
+    const imageUrl = req.file ? `/uploads/${req.file.filename}` : "";
 
-    // Prepare image URL
-    let imageUrl = '';
-    if (req.file) {
-      imageUrl = `/uploads/${req.file.filename}`;
-    }
-
-    const blogData = {
+    const blog = await Blog.create({
       title: title.trim(),
       slug,
       category: category.trim(),
       content,
-      metaTitle: metaTitle ? metaTitle.trim() : title.trim(),
-      metaKeywords: metaKeywords ? metaKeywords.trim() : '',
-      metaDescription: metaDescription ? metaDescription.trim() : content.substring(0, 160),
-      status: status || 'draft',
+      metaTitle: metaTitle ? metaTitle.trim().slice(0, 60) : title.trim().slice(0, 60),
+      metaKeywords: metaKeywords ? metaKeywords.trim() : "",
+      metaDescription: metaDescription
+        ? metaDescription.trim().slice(0, 160)
+        : content.replace(/<[^>]*>/g, "").substring(0, 160),
+      metaSchema: typeof metaSchema === "string" ? metaSchema.trim() : "",
+      status: status === "published" ? "published" : "draft",
       image: imageUrl,
-    };
-
-    const blog = await Blog.create(blogData);
+    });
 
     res.status(201).json({
       success: true,
-      message: 'Blog created successfully',
+      message: "Blog created successfully",
       data: blog,
     });
   } catch (error) {
-    console.error('Error creating blog:', error);
-    
-    // Handle validation errors
-    if (error.name === 'ValidationError') {
-      const messages = Object.values(error.errors).map(err => err.message);
+    if (req.file) safeUnlinkUpload(`/uploads/${req.file.filename}`);
+    console.error("Error creating blog:", error);
+
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
       return res.status(400).json({
         success: false,
-        message: messages.join(', '),
+        message: messages.join(", "),
       });
     }
-    
-    // Handle duplicate key error
+
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
-        message: 'A blog with this slug already exists',
+        message: "A blog with this slug already exists",
       });
     }
-    
+
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to create blog',
+      message: "Failed to create blog",
     });
   }
 };
 
-// @desc    Get all blogs with pagination
+// @desc    Get all blogs with pagination, search, status, and category filters
 // @route   GET /api/blogs
-// @access  Public
-exports.getAllBlogs = async (req, res) => {
+export const getAllBlogs = async (req, res) => {
   try {
-    const { page = 1, limit = 10, search = '', status = 'all' } = req.query;
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const status = typeof req.query.status === "string" ? req.query.status.trim() : "all";
+    const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
+    const skip = (pageNum - 1) * limitNum;
 
-    // Build filter
     const filter = {};
-    if (status !== 'all') {
+    if (status && status !== "all") {
       filter.status = status;
     }
+    if (category && category !== "all") {
+      filter.category = new RegExp(`^${escapeRegex(category)}$`, "i");
+    }
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } },
-        { content: { $regex: search, $options: 'i' } },
+        { title: { $regex: safeSearch, $options: "i" } },
+        { category: { $regex: safeSearch, $options: "i" } },
+        { content: { $regex: safeSearch, $options: "i" } },
       ];
     }
 
     const [blogs, total] = await Promise.all([
-      Blog.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(parseInt(limit)),
+      Blog.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
       Blog.countDocuments(filter),
     ]);
 
@@ -133,140 +157,142 @@ exports.getAllBlogs = async (req, res) => {
       success: true,
       data: blogs,
       pagination: {
-        currentPage: parseInt(page),
-        totalPages: Math.ceil(total / parseInt(limit)),
+        currentPage: pageNum,
+        totalPages: Math.ceil(total / limitNum),
         totalItems: total,
-        itemsPerPage: parseInt(limit),
+        itemsPerPage: limitNum,
       },
     });
   } catch (error) {
-    console.error('Error fetching blogs:', error);
+    console.error("Error fetching blogs:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch blogs',
+      message: "Failed to fetch blogs",
     });
   }
 };
 
-// @desc    Get single blog by ID
+// @desc    Get single blog by ID (atomic view increment)
 // @route   GET /api/blogs/:id
-// @access  Public
-exports.getBlogById = async (req, res) => {
+export const getBlogById = async (req, res) => {
   try {
-    // Validate ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+    if (!isValidObjectId(req.params.id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid blog ID format',
+        message: "Invalid blog ID format",
       });
     }
 
-    const blog = await Blog.findById(req.params.id);
+    const blog = await Blog.findByIdAndUpdate(
+      req.params.id,
+      { $inc: { views: 1 } },
+      { new: true }
+    );
 
     if (!blog) {
       return res.status(404).json({
         success: false,
-        message: 'Blog not found',
+        message: "Blog not found",
       });
     }
-
-    // Increment views
-    blog.views += 1;
-    await blog.save();
 
     res.status(200).json({
       success: true,
       data: blog,
     });
   } catch (error) {
-    console.error('Error fetching blog:', error);
+    console.error("Error fetching blog:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch blog',
+      message: "Failed to fetch blog",
     });
   }
 };
 
-// @desc    Get blog by slug
+// @desc    Get blog by slug (atomic view increment)
 // @route   GET /api/blogs/slug/:slug
-// @access  Public
-exports.getBlogBySlug = async (req, res) => {
+export const getBlogBySlug = async (req, res) => {
   try {
-    const blog = await Blog.findOne({ slug: req.params.slug });
+    const blog = await Blog.findOneAndUpdate(
+      { slug: req.params.slug },
+      { $inc: { views: 1 } },
+      { new: true }
+    );
 
     if (!blog) {
       return res.status(404).json({
         success: false,
-        message: 'Blog not found',
+        message: "Blog not found",
       });
     }
-
-    // Increment views
-    blog.views += 1;
-    await blog.save();
 
     res.status(200).json({
       success: true,
       data: blog,
     });
   } catch (error) {
-    console.error('Error fetching blog:', error);
+    console.error("Error fetching blog:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch blog',
+      message: "Failed to fetch blog",
     });
   }
 };
 
 // @desc    Update blog
 // @route   PUT /api/blogs/:id
-// @access  Public
-exports.updateBlog = async (req, res) => {
+export const updateBlog = async (req, res) => {
   try {
-    // Validate ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+    if (!isValidObjectId(req.params.id)) {
+      if (req.file) safeUnlinkUpload(`/uploads/${req.file.filename}`);
       return res.status(400).json({
         success: false,
-        message: 'Invalid blog ID format',
+        message: "Invalid blog ID format",
       });
     }
 
-    const { title, category, content, metaTitle, metaKeywords, metaDescription, status } = req.body;
+    const {
+      title,
+      category,
+      content,
+      metaTitle,
+      metaKeywords,
+      metaDescription,
+      metaSchema,
+      status,
+    } = req.body;
 
-    // Find blog
-    let blog = await Blog.findById(req.params.id);
+    const blog = await Blog.findById(req.params.id);
     if (!blog) {
+      if (req.file) safeUnlinkUpload(`/uploads/${req.file.filename}`);
       return res.status(404).json({
         success: false,
-        message: 'Blog not found',
+        message: "Blog not found",
       });
     }
 
-    // Prepare update data
     const updateData = {
       title: title ? title.trim() : blog.title,
       category: category ? category.trim() : blog.category,
       content: content || blog.content,
-      metaTitle: metaTitle ? metaTitle.trim() : blog.metaTitle,
-      metaKeywords: metaKeywords ? metaKeywords.trim() : blog.metaKeywords,
-      metaDescription: metaDescription ? metaDescription.trim() : blog.metaDescription,
-      status: status || blog.status,
+      metaTitle: metaTitle ? metaTitle.trim().slice(0, 60) : blog.metaTitle,
+      metaKeywords: metaKeywords !== undefined ? metaKeywords.trim() : blog.metaKeywords,
+      metaDescription: metaDescription
+        ? metaDescription.trim().slice(0, 160)
+        : blog.metaDescription,
+      metaSchema:
+        metaSchema !== undefined && typeof metaSchema === "string"
+          ? metaSchema.trim()
+          : blog.metaSchema || "",
+      status: status === "published" || status === "draft" ? status : blog.status,
     };
 
-    // Update slug if title changed
     if (title && title.trim() !== blog.title) {
       updateData.slug = await generateUniqueSlug(title.trim());
     }
 
-    // Update image if new file uploaded
     if (req.file) {
-      // Delete old image if exists
-      if (blog.image) {
-        const oldImagePath = path.join(__dirname, '..', blog.image);
-        if (fs.existsSync(oldImagePath)) {
-          fs.unlinkSync(oldImagePath);
-        }
-      }
+      safeUnlinkUpload(blog.image);
       updateData.image = `/uploads/${req.file.filename}`;
     }
 
@@ -278,46 +304,43 @@ exports.updateBlog = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Blog updated successfully',
+      message: "Blog updated successfully",
       data: updatedBlog,
     });
   } catch (error) {
-    console.error('Error updating blog:', error);
-    
-    // Handle validation errors
-    if (error.name === 'ValidationError') {
-      const messages = Object.values(error.errors).map(err => err.message);
+    if (req.file) safeUnlinkUpload(`/uploads/${req.file.filename}`);
+    console.error("Error updating blog:", error);
+
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
       return res.status(400).json({
         success: false,
-        message: messages.join(', '),
+        message: messages.join(", "),
       });
     }
-    
-    // Handle duplicate key error
+
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
-        message: 'A blog with this slug already exists',
+        message: "A blog with this slug already exists",
       });
     }
-    
+
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to update blog',
+      message: "Failed to update blog",
     });
   }
 };
 
 // @desc    Delete blog
 // @route   DELETE /api/blogs/:id
-// @access  Public
-exports.deleteBlog = async (req, res) => {
+export const deleteBlog = async (req, res) => {
   try {
-    // Validate ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+    if (!isValidObjectId(req.params.id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid blog ID format',
+        message: "Invalid blog ID format",
       });
     }
 
@@ -326,57 +349,45 @@ exports.deleteBlog = async (req, res) => {
     if (!blog) {
       return res.status(404).json({
         success: false,
-        message: 'Blog not found',
+        message: "Blog not found",
       });
     }
 
-    // Delete image file if exists
-    if (blog.image) {
-      const imagePath = path.join(__dirname, '..', blog.image);
-      if (fs.existsSync(imagePath)) {
-        fs.unlinkSync(imagePath);
-      }
-    }
-
+    safeUnlinkUpload(blog.image);
     await Blog.findByIdAndDelete(req.params.id);
 
     res.status(200).json({
       success: true,
-      message: 'Blog deleted successfully',
+      message: "Blog deleted successfully",
     });
   } catch (error) {
-    console.error('Error deleting blog:', error);
+    console.error("Error deleting blog:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to delete blog',
+      message: "Failed to delete blog",
     });
   }
 };
 
 // @desc    Get blog statistics
 // @route   GET /api/blogs/stats
-// @access  Public
-exports.getStats = async (req, res) => {
+export const getStats = async (req, res) => {
   try {
     const [total, published, drafts] = await Promise.all([
       Blog.countDocuments(),
-      Blog.countDocuments({ status: 'published' }),
-      Blog.countDocuments({ status: 'draft' }),
+      Blog.countDocuments({ status: "published" }),
+      Blog.countDocuments({ status: "draft" }),
     ]);
 
     res.status(200).json({
       success: true,
-      data: {
-        total,
-        published,
-        drafts,
-      },
+      data: { total, published, drafts },
     });
   } catch (error) {
-    console.error('Error fetching stats:', error);
+    console.error("Error fetching stats:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch statistics',
+      message: "Failed to fetch statistics",
     });
   }
 };

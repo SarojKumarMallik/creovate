@@ -6,8 +6,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import male from "../../assets/male.png";
 import female from "../../assets/female.png";
 
-export default function AutoSlideTestimonial() {
-const testimonials = [
+const API_URL = import.meta.env.VITE_API_URL || "/api";
+
+const defaultTestimonials = [
   {
     name: "Amit Pattnaik",
     role: "Director, Bhubaneswar Travels",
@@ -51,6 +52,34 @@ const testimonials = [
     avatar: female,
   },
 ];
+
+export default function AutoSlideTestimonial() {
+  const [testimonials, setTestimonials] = useState(defaultTestimonials);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/testimonials?status=active`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((result) => {
+        if (!active || !result?.success || !Array.isArray(result.data) || result.data.length === 0) {
+          return;
+        }
+        setTestimonials(
+          result.data.map((item, idx) => ({
+            name: item.name,
+            role: [item.role, item.company].filter(Boolean).join(", ") || "Client",
+            message: item.message,
+            avatar: idx % 2 === 0 ? male : female,
+          }))
+        );
+      })
+      .catch(() => {
+        // Keep default fallback testimonials silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [current, setCurrent] = useState(0);
   const [itemsPerSlide, setItemsPerSlide] = useState(2);

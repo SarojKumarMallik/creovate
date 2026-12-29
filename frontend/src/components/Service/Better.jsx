@@ -6,7 +6,7 @@ import {
   BadgeDollarSign,
   Monitor,
   Rocket,
-  Sparkles,
+  CheckCircle2,
   ArrowRight,
 } from "lucide-react";
 import service from '../../assets/service_hero.webp';
@@ -66,7 +66,7 @@ const Better = () => {
       decoding="async"
       width="800"
       height="550"
-      className="w-full h-[550px] object-cover rounded-[30px] shadow-2xl relative z-10"
+      className="w-full h-[280px] sm:h-[380px] lg:h-[520px] object-cover rounded-[30px] shadow-2xl relative z-10"
     />
   </div>
 </div>
@@ -76,20 +76,20 @@ const Better = () => {
             {/* 3D Floating Element */}
             <div className="absolute -top-10 -right-10 w-16 h-16 bg-gradient-to-r from-orange-400 to-orange-400 rounded-full blur-2xl opacity-20 animate-pulse"></div>
             
-            <div className="inline-flex items-center gap-3 mb-4">
-              <span className="bg-gradient-to-r from-orange-500 to-orange-500 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-lg shadow-pink-500/30 transform hover:scale-105 transition-all duration-300">
-                Why Us
+            <div className="inline-flex items-center gap-2.5 mb-4">
+              <span className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full shadow-md shadow-orange-500/20">
+                Why Choose Us
               </span>
-              <span className="text-gray-600 font-medium flex items-center gap-2">
-                Better
-                <Sparkles className="w-4 h-4 text-yellow-500" />
+              <span className="inline-flex items-center gap-1.5 text-orange-600 bg-orange-50 border border-orange-100 rounded-full px-3 py-1 text-xs font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-orange-500" />
+                Built for Results
               </span>
             </div>
 
-            <h2 className="text-4xl lg:text-5xl font-bold text-[#091B5A] leading-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#091B5A] leading-tight mb-4">
               Why Our Services are
               <br />
-              <span className="bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent">
+              <span className="text-orange-500">
                 Better Than Others?
               </span>
             </h2>
@@ -100,7 +100,7 @@ const Better = () => {
             </p>
 
             {/* New Card Design - Horizontal Layout */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {features.map((item, index) => (
                 <div
                   key={index}

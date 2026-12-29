@@ -28,21 +28,18 @@ export default function TopBar() {
       {/* Bottom Premium Border */}
       <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-orange-300/60 to-transparent"></div>
 
-      <div className="max-w-[1300px] mx-auto px-4 md:px-6 lg:px-8 py-1.5">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-2">
-          
-          
-
+      <div className="max-w-[1300px] mx-auto px-4 md:px-6 lg:px-8 py-0.5 sm:py-1">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-1 sm:gap-1.5">
           {/* Contact Section - Compact */}
           <div className="flex flex-wrap justify-center lg:justify-start items-center gap-3 lg:gap-4 text-xs">
             <a
               href="tel:9827373867"
               className="group flex items-center gap-1.5 transition-all duration-300"
             >
-              <div className="w-7 h-7 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-orange-500 group-hover:scale-110 group-hover:shadow-lg">
-                <FaPhoneAlt size={11} className="transition-transform duration-300 group-hover:scale-110" />
+              <div className="w-6 h-6 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-orange-500 group-hover:scale-105">
+                <FaPhoneAlt size={10} className="transition-transform duration-300 group-hover:scale-105" />
               </div>
-              <span className="text-white/90 group-hover:text-orange-300 transition-colors duration-300 font-medium text-[11px] md:text-xs">
+              <span className="text-white/90 group-hover:text-orange-300 transition-colors duration-300 font-medium text-[11px]">
                 +91 9827373867
               </span>
             </a>
@@ -51,10 +48,10 @@ export default function TopBar() {
               href="mailto:creovatetechnologies@gmail.com"
               className="group flex items-center gap-1.5 transition-all duration-300"
             >
-              <div className="w-7 h-7 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-orange-500 group-hover:scale-110 group-hover:shadow-lg">
-                <FaEnvelope size={11} className="transition-transform duration-300 group-hover:scale-110" />
+              <div className="w-6 h-6 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-orange-500 group-hover:scale-105">
+                <FaEnvelope size={10} className="transition-transform duration-300 group-hover:scale-105" />
               </div>
-              <span className="text-white/90 group-hover:text-orange-300 transition-colors duration-300 font-medium text-[11px] md:text-xs">
+              <span className="text-white/90 group-hover:text-orange-300 transition-colors duration-300 font-medium text-[11px]">
                 creovatetechnologies@gmail.com
               </span>
             </a>
@@ -65,17 +62,17 @@ export default function TopBar() {
               rel="noopener noreferrer"
               className="group flex items-center gap-1.5 transition-all duration-300"
             >
-              <div className="w-7 h-7 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-orange-500 group-hover:scale-110 group-hover:shadow-lg">
-                <FaMapMarkerAlt size={11} className="transition-transform duration-300 group-hover:scale-110" />
+              <div className="w-6 h-6 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-orange-500 group-hover:scale-105">
+                <FaMapMarkerAlt size={10} className="transition-transform duration-300 group-hover:scale-105" />
               </div>
-              <span className="text-white/90 group-hover:text-orange-300 transition-colors duration-300 font-medium text-[11px] md:text-xs whitespace-nowrap">
+              <span className="text-white/90 group-hover:text-orange-300 transition-colors duration-300 font-medium text-[11px] whitespace-nowrap">
                 Nexus Esplanade, Bhubaneswar
               </span>
             </a>
           </div>
 
           {/* Social Icons - Compact */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {socialLinks.map((item, index) => (
               <a
                 key={index}
@@ -83,8 +80,8 @@ export default function TopBar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  w-7 h-7
-                  rounded-lg
+                  w-6 h-6
+                  rounded-md
                   bg-white/10
                   backdrop-blur-xl
                   border border-white/20
@@ -94,12 +91,11 @@ export default function TopBar() {
                   hover:bg-orange-500
                   hover:border-orange-400
                   hover:-translate-y-0.5
-                  hover:scale-110
-                  hover:shadow-[0_5px_15px_rgba(249,115,22,0.4)]
+                  hover:scale-105
                   group
                 "
               >
-                <span className="transition-transform duration-300 group-hover:scale-110 text-xs">
+                <span className="transition-transform duration-300 group-hover:scale-105 text-[11px]">
                   {item.icon}
                 </span>
               </a>

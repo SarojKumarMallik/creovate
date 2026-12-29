@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { Helmet } from 'react-helmet-async'; // Add this import
+import SEOHead from "../SEO/SEOHead";
 import {
   CalendarDays,
   ArrowLeft,
@@ -36,6 +36,16 @@ const API_URL = import.meta.env.VITE_API_URL || '/api';
 const BASE_URL = import.meta.env.VITE_BASE_URL || (import.meta.env.VITE_API_URL?.startsWith('http') ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '') : '');
 
 
+
+// Basic HTML sanitizer to strip executable scripts, iframes, and inline event handlers
+const sanitizeHtml = (html = "") => {
+  if (typeof html !== "string") return "";
+  return html
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src)\s*=\s*(['"])\s*javascript:[^'"]*\2/gi, '$1=$2#$2');
+};
 
 // Share Modal Component
 const ShareModal = ({ isOpen, onClose, blog, onShare }) => {
@@ -318,7 +328,7 @@ const Singleblog = () => {
   const getBreadcrumbPaths = () => {
     const paths = [
       { name: "Home", link: "/" },
-      { name: "Blog", link: "/blog" },
+      { name: "Blog", link: "/blogs" },
     ];
     
     if (blogSlug) {
@@ -368,7 +378,7 @@ const Singleblog = () => {
         <AlertCircle className="text-red-500" size={48} />
         <p className="mt-4 text-red-600">{error || 'Blog not found'}</p>
         <button 
-          onClick={() => navigate('/blog')}
+          onClick={() => navigate('/blogs')}
           className="mt-4 px-6 py-2 bg-[#2563EB] text-white rounded-lg hover:bg-[#1d4ed8] transition"
         >
           Back to Blogs
@@ -382,7 +392,7 @@ const Singleblog = () => {
   // Generate meta tags dynamically from blog data
   const getMetaTitle = () => {
     if (blog.metaTitle) return blog.metaTitle;
-    return `${blog.title} | Blog | Creatovate Technologies`;
+    return `${blog.title} | Blog | Creovate Technologies`;
   };
 
   const getMetaDescription = () => {
@@ -390,74 +400,63 @@ const Singleblog = () => {
     // Generate description from content if no meta description
     const plainText = blog.content?.replace(/<[^>]*>/g, '') || '';
     const description = plainText.substring(0, 157) + (plainText.length > 157 ? '...' : '');
-    return description || `Read about ${blog.title} on Creatovate Technologies blog.`;
+    return description || `Read about ${blog.title} on Creovate Technologies blog.`;
   };
 
   const getMetaKeywords = () => {
     if (blog.metaKeywords) return blog.metaKeywords;
     // Generate keywords from title and category
-    const keywords = [blog.title, blog.category, 'Creatovate Technologies', 'blog', 'technology'];
+    const keywords = [blog.title, blog.category, 'Creovate Technologies', 'blog', 'technology'];
     return keywords.join(', ');
   };
 
   return (
     <>
       {/* Dynamic Meta Tags */}
-      <Helmet>
-  {/* Basic SEO */}
-  <title>{getMetaTitle()}</title>
-  <meta name="description" content={getMetaDescription()} />
-  <meta name="keywords" content={getMetaKeywords()} />
-  <meta name="robots" content="index, follow" />
-  <meta name="author" content="Creovate Technologies" />
-
-  {/* Canonical */}
-  <link
-    rel="canonical"
-    href={`https://creovatetechnologies.in/blog/${blog.slug}`}
-  />
-
-  {/* Open Graph */}
-  <meta property="og:title" content={getMetaTitle()} />
-  <meta property="og:description" content={getMetaDescription()} />
-  <meta property="og:type" content="article" />
-  <meta
-    property="og:url"
-    content={`https://creovatetechnologies.in/blog/${blog.slug}`}
-  />
-  <meta property="og:site_name" content="Creovate Technologies" />
-
- 
-
-  {/* Schema */}
-  <script type="application/ld+json">
-    {JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: getMetaTitle(),
-      description: getMetaDescription(),
-      image: imageUrl,
-      author: {
-        "@type": "Organization",
-        name: "Creovate Technologies",
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "Creovate Technologies",
-        logo: {
-          "@type": "ImageObject",
-          url: "https://creovatetechnologies.in/assets/images/creovate_new.png",
-        },
-      },
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": `https://creovatetechnologies.in/blog/${blog.slug}`,
-      },
-      datePublished: blog.createdAt,
-      dateModified: blog.updatedAt || blog.createdAt,
-    })}
-  </script>
-</Helmet>
+      <SEOHead
+        title={getMetaTitle()}
+        description={getMetaDescription()}
+        keywords={getMetaKeywords()}
+        canonical={`https://creovatetechnologies.in/blog/${blog.slug}`}
+        image={imageUrl}
+        imageAlt={blog.title || "Creovate Technologies Blog"}
+        type="article"
+        schemas={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: getMetaTitle(),
+            description: getMetaDescription(),
+            image: imageUrl,
+            author: {
+              "@type": "Organization",
+              name: "Creovate Technologies",
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "Creovate Technologies",
+              logo: {
+                "@type": "ImageObject",
+                url: "https://creovatetechnologies.in/assets/images/creovate_new.png",
+              },
+            },
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": `https://creovatetechnologies.in/blog/${blog.slug}`,
+            },
+            datePublished: blog.createdAt,
+            dateModified: blog.updatedAt || blog.createdAt,
+          },
+          (() => {
+            if (!blog.metaSchema || typeof blog.metaSchema !== "string") return null;
+            try {
+              return JSON.parse(blog.metaSchema);
+            } catch {
+              return null;
+            }
+          })(),
+        ]}
+      />
 
       <Breadcrumb
         title={formatSlugForDisplay(blogSlug || slug || blog.title)}
@@ -550,7 +549,7 @@ const Singleblog = () => {
                   <div 
                     className="prose prose-lg max-w-none blog-content"
                     dangerouslySetInnerHTML={{ 
-                      __html: blog.content || '<p>No content available for this blog post.</p>'
+                      __html: sanitizeHtml(blog.content || '<p>No content available for this blog post.</p>')
                     }}
                   />
 
@@ -786,18 +785,18 @@ const Singleblog = () => {
                   
                   <div className="relative z-10">
                     <div className="flex items-center gap-2 mb-3">
-                      <Globe className="w-5 h-5 text-yellow-400 flex-shrink-0" />
-                      <span className="text-yellow-400 font-semibold text-xs uppercase tracking-wider">
-                        Plan Your Perfect Trip
+                      <Globe className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                      <span className="text-orange-300 font-semibold text-xs uppercase tracking-wider">
+                        Work With Creovate
                       </span>
                     </div>
                     
                     <h3 className="text-xl font-bold mb-3">
-                      Plan Your Perfect Trip
+                      Need a Website or App?
                     </h3>
                     
                     <p className="text-white/80 text-sm mb-4">
-                      Have questions about destinations, packages, or bookings? Our travel experts are here to guide you.
+                      Have questions about web development, mobile apps, AI chatbots, or SEO? Our team is ready to help.
                     </p>
                     
                     <div className="flex flex-col gap-2">

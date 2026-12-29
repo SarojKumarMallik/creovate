@@ -1,5 +1,6 @@
 // ServiceSidebar.jsx - Right Sidebar Component
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   FaArrowRight,
   FaCheckCircle,
@@ -23,47 +24,47 @@ import {
   FaWhatsapp
 } from "react-icons/fa";
 
-const ServiceSidebar = () => {
+const ServiceSidebar = ({ activeService = "/services/web-development" }) => {
   const services = [
     {
       name: "Website Development",
-      icon: <FaGlobe className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaGlobe />,
+      link: "/services/web-development"
     },
     {
       name: "Mobile App Development",
-      icon: <FaMobileAlt className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaMobileAlt />,
+      link: "/services/mobile-app-development"
     },
     {
       name: "UI/UX Design",
-      icon: <FaPalette className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaPalette />,
+      link: "/services/ui-ux-design"
     },
     {
       name: "AI Chatbot Integration",
-      icon: <FaRobot className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaRobot />,
+      link: "/services/ai-chatbot-integration"
     },
     {
       name: "Business Automation",
-      icon: <FaChartLine className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaChartLine />,
+      link: "/services/business-automation"
     },
     {
       name: "SEO Services",
-      icon: <FaSearch className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaSearch />,
+      link: "/services/seo-services"
     },
     {
       name: "Digital Marketing",
-      icon: <FaBullhorn className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaBullhorn />,
+      link: "/services/digital-marketing"
     },
     {
       name: "Custom Software Development",
-      icon: <FaMicrochip className="text-orange-500 group-hover:text-white transition-colors duration-300" />,
-      link: "#"
+      icon: <FaMicrochip />,
+      link: "/services/custom-software-development"
     }
   ];
 
@@ -103,40 +104,58 @@ const ServiceSidebar = () => {
         
         {/* Services List with Premium Styling */}
         <div className="space-y-1.5">
-          {services.map((service, index) => (
-            <a
-              key={index}
-              href={service.link}
-              className="group relative flex items-center gap-4 p-3.5 rounded-2xl hover:bg-gradient-to-r hover:from-orange-500 hover:to-orange-600 transition-all duration-500 cursor-pointer border border-transparent hover:border-orange-400 hover:shadow-xl hover:shadow-orange-200/30"
-            >
-              {/* Premium Hover Effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-400/0 via-orange-400/0 to-orange-400/0 group-hover:from-orange-400/10 group-hover:via-orange-400/5 group-hover:to-orange-400/0 rounded-2xl transition-all duration-700"></div>
-              
-              {/* Animated Icon Container - Premium */}
-              <div className="relative flex-shrink-0">
-                <div className="p-3 bg-gradient-to-br from-orange-50 to-orange-100/70 rounded-2xl group-hover:bg-gradient-to-br group-hover:from-orange-600 group-hover:to-orange-700 transition-all duration-500 group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-orange-500/30">
-                  <span className="text-2xl group-hover:text-white transition-colors duration-300">
-                    {service.icon}
+          {services.map((service, index) => {
+            const isActive = activeService === service.link;
+            return (
+              <Link
+                key={index}
+                to={service.link}
+                className={`group relative flex items-center gap-4 p-3.5 rounded-2xl transition-all duration-300 cursor-pointer border ${
+                  isActive
+                    ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-400 shadow-lg shadow-orange-500/25"
+                    : "hover:bg-gradient-to-r hover:from-orange-500 hover:to-orange-600 border-transparent hover:border-orange-400 hover:shadow-xl hover:shadow-orange-200/30"
+                }`}
+              >
+                {/* Premium Hover Effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-400/0 via-orange-400/0 to-orange-400/0 group-hover:from-orange-400/10 group-hover:via-orange-400/5 group-hover:to-orange-400/0 rounded-2xl transition-all duration-700"></div>
+
+                {/* Animated Icon Container - Premium */}
+                <div className="relative flex-shrink-0">
+                  <div className={`p-3 rounded-2xl transition-all duration-300 group-hover:scale-110 ${
+                    isActive
+                      ? "bg-white/25 text-white shadow-md backdrop-blur-sm"
+                      : "bg-gradient-to-br from-orange-50 to-orange-100/70 text-orange-500 group-hover:bg-white/20 group-hover:text-white"
+                  }`}>
+                    <span className={`text-2xl transition-colors duration-300 flex items-center justify-center ${
+                      isActive ? "text-white" : "text-orange-500 group-hover:text-white"
+                    }`}>
+                      {service.icon}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Service Name - Premium Text */}
+                <div className="flex-1 min-w-0">
+                  <span className={`block transition-colors duration-300 font-semibold text-sm md:text-base tracking-wide ${
+                    isActive ? "text-white font-bold" : "text-gray-800 group-hover:text-white"
+                  }`}>
+                    {service.name}
                   </span>
                 </div>
-                
-              </div>
-              
-              {/* Service Name - Premium Text */}
-              <div className="flex-1 min-w-0">
-                <span className="block text-gray-800 group-hover:text-white transition-colors duration-300 font-semibold text-sm md:text-base tracking-wide">
-                  {service.name}
-                </span>
-              </div>
-              
-              {/* Premium Arrow with Animation */}
-              <div className="flex-shrink-0 self-center">
-                <div className="p-1.5 rounded-full bg-gray-50 group-hover:bg-white/20 transition-all duration-500">
-                  <FaArrowRight className="text-gray-400 group-hover:text-white transition-all duration-500 group-hover:translate-x-1 text-xs" />
+
+                {/* Premium Arrow with Animation */}
+                <div className="flex-shrink-0 self-center">
+                  <div className={`p-1.5 rounded-full transition-all duration-300 ${
+                    isActive ? "bg-white/25 text-white" : "bg-gray-50 group-hover:bg-white/20"
+                  }`}>
+                    <FaArrowRight className={`transition-all duration-300 group-hover:translate-x-1 text-xs ${
+                      isActive ? "text-white" : "text-gray-400 group-hover:text-white"
+                    }`} />
+                  </div>
                 </div>
-              </div>
-            </a>
-          ))}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Premium Divider */}
@@ -216,7 +235,7 @@ const ServiceSidebar = () => {
               </a>
               
               <a
-                href="/service"
+                href="/services"
                 className="inline-block w-full px-6 py-3 text-white/90 font-semibold rounded-2xl border-2 border-white/30 hover:bg-white/10 transition-all duration-500 transform hover:scale-105 backdrop-blur-sm"
               >
                 Explore All Services →

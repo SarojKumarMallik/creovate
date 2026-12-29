@@ -6,118 +6,22 @@ import {
   Send,
   X,
   Bot,
-  Sparkles,
   RotateCcw,
   Minus,
   Maximize2,
   Minimize2,
-  Globe,
-  Smartphone,
-  Cpu,
-  TrendingUp,
-  PhoneCall,
   ArrowRight,
   ExternalLink,
-  ShieldCheck,
   CheckCircle2,
-  Volume2,
-  VolumeX,
   Copy,
   Check,
   ThumbsUp,
   ThumbsDown,
-  ChevronRight,
-  Headphones,
-  MessageCircle,
 } from "lucide-react";
 import "./Chatbot.css";
 
-// Audio synthesis helper for pleasant Apple-like micro-interactions
-const playChime = (type, isMuted) => {
-  if (isMuted || typeof window === "undefined") return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === "suspended") ctx.resume();
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
 
-    if (type === "send") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(520, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(840, ctx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.04, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.09);
-    } else {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(680, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(960, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.04, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.14);
-    }
-  } catch (err) {
-    // Ignore audio context permission issues silently
-  }
-};
-
-const ENTERPRISE_CAPABILITIES = [
-  {
-    id: "web-dev",
-    icon: Globe,
-    title: "Web Architecture & SaaS",
-    desc: "MERN Stack, Next.js, Cloud APIs & Custom Portals",
-    badge: "Most Popular",
-    query: "Tell me about your Web Development & SaaS capabilities.",
-  },
-  {
-    id: "app-dev",
-    icon: Smartphone,
-    title: "Mobile App Engineering",
-    desc: "Cross-platform iOS & Android apps with React Native & Flutter",
-    badge: "iOS & Android",
-    query: "What is your approach to Mobile App Development?",
-  },
-  {
-    id: "ai-bot",
-    icon: Cpu,
-    title: "AI Chatbots & Automation",
-    desc: "24/7 Autonomous AI Agents, LLM integrations & Workflows",
-    badge: "AI Powered",
-    query: "How can you build an AI Chatbot for my company?",
-  },
-  {
-    id: "pricing",
-    icon: Sparkles,
-    title: "Project Scope & Pricing",
-    desc: "Custom fixed-bid milestones, timelines & architecture estimates",
-    badge: "Transparent",
-    query: "How much does a typical project cost and how do you estimate?",
-  },
-  {
-    id: "marketing",
-    icon: TrendingUp,
-    title: "SEO & Growth Engine",
-    desc: "High-intent lead generation, technical SEO & conversion optimization",
-    badge: "Results Driven",
-    query: "What digital marketing and SEO services do you provide?",
-  },
-  {
-    id: "contact",
-    icon: Headphones,
-    title: "Talk to a Senior Architect",
-    desc: "Direct technical consultation via WhatsApp or phone call",
-    badge: "Instant Connect",
-    query: "I would like to speak directly with an engineer or manager.",
-  },
-];
 
 const BOT_KNOWLEDGE = {
   greetings: {
@@ -131,8 +35,8 @@ const BOT_KNOWLEDGE = {
     ],
     techStack: ["MERN Stack", "Next.js", "AI Agents", "React Native", "Flutter", "Cloud"],
     actions: [
-      { label: "Explore Web Development", href: "/service/web-development", isExternal: false },
-      { label: "View All Services", href: "/service", isExternal: false },
+      { label: "Explore Web Development", href: "/services/web-development", isExternal: false },
+      { label: "View All Services", href: "/services", isExternal: false },
       { label: "Chat on WhatsApp", href: "https://wa.me/919827373867?text=Hi%20Creovate,%20I'd%20like%20to%20discuss%20a%20project", isExternal: true },
     ],
   },
@@ -148,7 +52,7 @@ const BOT_KNOWLEDGE = {
     ],
     techStack: ["MongoDB", "Express.js", "React 19", "Node.js", "Tailwind CSS", "REST / GraphQL"],
     actions: [
-      { label: "View Web Development", href: "/service/web-development", isExternal: false },
+      { label: "View Web Development", href: "/services/web-development", isExternal: false },
       { label: "Build a MERN Project", href: "https://wa.me/919827373867?text=Hi%20Creovate,%20I%20want%20to%20build%20a%20MERN%20Stack%20application", isExternal: true },
       { label: "Request Tech Blueprint", href: "/contact", isExternal: false },
     ],
@@ -164,7 +68,7 @@ const BOT_KNOWLEDGE = {
     ],
     techStack: ["React", "Next.js", "Node.js", "MongoDB", "Express", "Tailwind CSS"],
     actions: [
-      { label: "View Web Development", href: "/service/web-development", isExternal: false },
+      { label: "View Web Development", href: "/services/web-development", isExternal: false },
       { label: "Consult on WhatsApp", href: "https://wa.me/919827373867?text=Hi%20Creovate,%20I'm%20looking%20for%20Web%20Development%20services", isExternal: true },
     ],
   },
@@ -179,7 +83,7 @@ const BOT_KNOWLEDGE = {
     ],
     techStack: ["React Native", "Flutter", "iOS Swift", "Android Kotlin", "Firebase"],
     actions: [
-      { label: "Explore Services", href: "/service", isExternal: false },
+      { label: "View Mobile App Dev", href: "/services/mobile-app-development", isExternal: false },
       { label: "Discuss App Concept", href: "https://wa.me/919827373867?text=Hi%20Creovate,%20I%20have%20an%20app%20idea%20to%20discuss", isExternal: true },
     ],
   },
@@ -194,7 +98,7 @@ const BOT_KNOWLEDGE = {
     ],
     techStack: ["OpenAI API", "Gemini AI", "LangChain", "Vector DBs", "Python", "Node.js"],
     actions: [
-      { label: "Request AI Consultation", href: "/contact", isExternal: false },
+      { label: "View AI Chatbot Service", href: "/services/ai-chatbot-integration", isExternal: false },
       { label: "WhatsApp AI Demo", href: "https://wa.me/919827373867?text=Hello%20Creovate,%20I'd%20like%20to%20see%20an%20AI%20Chatbot%20demo", isExternal: true },
     ],
   },
@@ -279,8 +183,6 @@ const BOT_KNOWLEDGE = {
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [showTeaser, setShowTeaser] = useState(true);
   const [unreadCount, setUnreadCount] = useState(1);
   const [messages, setMessages] = useState([]);
   const [inputVal, setInputVal] = useState("");
@@ -305,18 +207,9 @@ export default function Chatbot() {
   useEffect(() => {
     if (isOpen) {
       setUnreadCount(0);
-      setShowTeaser(false);
       setTimeout(() => inputRef.current?.focus(), 250);
     }
   }, [isOpen]);
-
-  // Teaser preview: appears for 5 seconds on load, then slowly disappears
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowTeaser(false);
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, []);
 
   const handleCopy = (id, text) => {
     navigator.clipboard.writeText(text);
@@ -326,6 +219,146 @@ export default function Chatbot() {
 
   const handleFeedback = (msgId, type) => {
     setFeedbackGiven((prev) => ({ ...prev, [msgId]: type }));
+  };
+
+  // Parses markdown bold (**text**), italics, bullets, and numbers into clean HTML without raw asterisks
+  const renderFormattedText = (text, isUser) => {
+    if (!text || typeof text !== "string") return null;
+
+    // Join any lines where phone or email label and value were split across lines
+    const sanitizedText = text
+      .replace(/([📞📱✉️📧]?\s*(?:Phone|WhatsApp|Email|Office|Location|Address)\s*[:：])\s*\n\s*/gi, "$1 ")
+      .replace(/(Phone\s*(?:\/\s*WhatsApp)?\s*[:：])\s*\n\s*/gi, "$1 ")
+      .replace(/(Email\s*[:：])\s*\n\s*/gi, "$1 ");
+
+    const lines = sanitizedText.split("\n");
+
+    const formatInline = (str, keyPrefix) => {
+      const parts = str.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+
+      return parts.map((part, pIdx) => {
+        const key = `${keyPrefix}-${pIdx}`;
+        // **bold text**
+        if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+          const content = part.slice(2, -2);
+          return (
+            <strong
+              key={key}
+              className={`font-semibold ${isUser ? "text-white" : "text-slate-900"}`}
+            >
+              {content}
+            </strong>
+          );
+        }
+        // *italic text*
+        if (part.startsWith("*") && part.endsWith("*") && part.length >= 3) {
+          const content = part.slice(1, -1);
+          return (
+            <em key={key} className="italic">
+              {content}
+            </em>
+          );
+        }
+        // `code`
+        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+          const content = part.slice(1, -1);
+          return (
+            <code
+              key={key}
+              className={`px-1.5 py-0.5 rounded text-[11.5px] font-mono ${
+                isUser
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-[#0052CC] border border-slate-200"
+              }`}
+            >
+              {content}
+            </code>
+          );
+        }
+
+        // Render phone numbers and emails as non-breaking elements so they stay on one line
+        const subTokens = part.split(/(\+91[\s\d-]{10,15}|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g);
+        if (subTokens.length > 1) {
+          return subTokens.map((sub, sIdx) => {
+            const subKey = `${key}-${sIdx}`;
+            if (/^\+91[\s\d-]{10,15}$/.test(sub.trim())) {
+              return (
+                <span key={subKey} className="whitespace-nowrap font-medium">
+                  {sub}
+                </span>
+              );
+            }
+            if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(sub.trim())) {
+              return (
+                <a
+                  key={subKey}
+                  href={`mailto:${sub.trim()}`}
+                  className={`whitespace-nowrap underline underline-offset-2 ${
+                    isUser ? "text-white" : "text-[#0052CC] hover:text-blue-700"
+                  }`}
+                >
+                  {sub}
+                </a>
+              );
+            }
+            return sub;
+          });
+        }
+
+        return part;
+      });
+    };
+
+    return lines.map((line, idx) => {
+      const trimmed = line.trim();
+
+      // Bullet line like "* item" or "- item"
+      const bulletMatch = line.match(/^(\*|-|•)\s+(.*)$/);
+      if (bulletMatch) {
+        return (
+          <div key={idx} className="flex items-start gap-2 my-1 pl-0.5">
+            <span
+              className={`w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 ${
+                isUser ? "bg-white" : "bg-[#0052CC]"
+              }`}
+            />
+            <div className="flex-1 leading-relaxed min-w-0">
+              {formatInline(bulletMatch[2], `b-${idx}`)}
+            </div>
+          </div>
+        );
+      }
+
+      // Numbered list like "1. item"
+      const numberMatch = line.match(/^(\d+)\.\s+(.*)$/);
+      if (numberMatch) {
+        return (
+          <div key={idx} className="flex items-start gap-2 my-1 pl-0.5">
+            <span
+              className={`font-semibold text-xs mt-0.5 flex-shrink-0 ${
+                isUser ? "text-white" : "text-[#0052CC]"
+              }`}
+            >
+              {numberMatch[1]}.
+            </span>
+            <div className="flex-1 leading-relaxed min-w-0">
+              {formatInline(numberMatch[2], `n-${idx}`)}
+            </div>
+          </div>
+        );
+      }
+
+      // Empty line creates paragraph spacing
+      if (!trimmed) {
+        return <div key={idx} className="h-1.5" />;
+      }
+
+      return (
+        <div key={idx} className="leading-relaxed min-w-0">
+          {formatInline(line, `p-${idx}`)}
+        </div>
+      );
+    });
   };
 
   const generateBotReply = (userText) => {
@@ -398,8 +431,6 @@ export default function Chatbot() {
     const query = (textToSend || inputVal).trim();
     if (!query) return;
 
-    playChime("send", isMuted);
-
     const userMessage = {
       id: `user-${Date.now()}`,
       sender: "user",
@@ -423,10 +454,11 @@ export default function Chatbot() {
     try {
       const rawApi = import.meta.env.VITE_API_URL || "http://localhost:5000";
       const cleanApi = rawApi.replace(/\/api\/?$/, "");
+      const isLocal = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
       const apiUrl = isLocal ? "http://localhost:5000" : cleanApi;
 
-      // Start the 5-second requirement analysis timer to deliver a thoughtful, polished user experience
-      const delayPromise = new Promise((resolve) => setTimeout(resolve, 5000));
+      // Realistic typing pacing (600ms) for snappy, natural conversation
+      const delayPromise = new Promise((resolve) => setTimeout(resolve, 600));
 
       let serverReply = null;
       try {
@@ -467,7 +499,6 @@ export default function Chatbot() {
       setMessages((prev) => [...prev, botMessage]);
       setIsTyping(false);
       setTypingStatus("Analyzing requirement...");
-      playChime("reply", isMuted);
     } catch (err) {
       clearTimeout(phase1);
       clearTimeout(phase2);
@@ -487,7 +518,6 @@ export default function Chatbot() {
       setMessages((prev) => [...prev, botMessage]);
       setIsTyping(false);
       setTypingStatus("Analyzing requirement...");
-      playChime("reply", isMuted);
     }
   };
 
@@ -498,70 +528,6 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* ================= FLOATING TEASER PREVIEW (Auto-disappears after 5s) ================= */}
-      <AnimatePresence>
-        {!isOpen && showTeaser && (
-          <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{
-              opacity: 0,
-              y: 12,
-              scale: 0.94,
-              transition: { duration: 0.85, ease: [0.4, 0, 0.2, 1] },
-            }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-[998] max-w-[290px] sm:max-w-[320px] bg-slate-950/95 backdrop-blur-2xl text-white p-3.5 sm:p-4 rounded-2xl shadow-2xl border border-slate-800/90 cursor-pointer group overflow-hidden"
-            onClick={() => setIsOpen(true)}
-            style={{
-              boxShadow: "0 20px 40px -10px rgba(15, 23, 42, 0.5), 0 0 20px rgba(15, 23, 42, 0.2)",
-            }}
-          >
-            {/* Top ambient highlight line */}
-            <div className="absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-slate-600 to-transparent"></div>
-
-            {/* Micro 5-second progress decay bar */}
-            <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-800/60 overflow-hidden">
-              <motion.div
-                initial={{ width: "100%" }}
-                animate={{ width: "0%" }}
-                transition={{ duration: 5, ease: "linear" }}
-                className="h-full bg-gradient-to-r from-slate-400 to-slate-200"
-              />
-            </div>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowTeaser(false);
-              }}
-              className="absolute -top-2 -right-2 w-5 h-5 bg-slate-900 hover:bg-slate-800 text-gray-400 hover:text-white rounded-full flex items-center justify-center border border-slate-700 shadow-md transition"
-              aria-label="Dismiss preview"
-            >
-              <X size={11} />
-            </button>
-
-            <div className="flex items-start gap-2.5">
-              <div className="relative w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center flex-shrink-0 shadow-md">
-                <Bot size={19} className="text-white" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 mb-0.5">
-                  <span className="text-xs font-bold tracking-tight text-white truncate">Creovate Concierge</span>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-snug font-normal line-clamp-2">
-                  Looking for Web, Mobile App, or AI solutions? Chat with us.
-                </p>
-                <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-slate-200 group-hover:text-white transition">
-                  <span>Start conversation</span>
-                  <ChevronRight size={12} className="transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* ================= FLOATING LAUNCHER BUTTON (Visible when chat is closed) ================= */}
       <AnimatePresence>
         {!isOpen && (
@@ -570,13 +536,18 @@ export default function Chatbot() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.8, opacity: 0 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => setIsOpen(true)}
-              className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-950 border border-slate-700/80 hover:border-slate-500 launcher-ambient-glow text-white shadow-2xl flex items-center justify-center transition-all duration-300"
-              aria-label="Open AI Concierge"
+              className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-[#081229] via-[#0A1B44] to-[#0052CC] border border-blue-500/40 hover:border-cyan-400 launcher-ambient-glow text-white shadow-2xl flex items-center justify-center transition-all duration-300 cursor-pointer chatbot-launcher-btn group"
+              aria-label="Open Creovate AI Concierge"
             >
-              <MessageSquare size={22} className="text-white" />
+              <MessageSquare size={23} className="text-white transition-transform duration-200 group-hover:scale-110 drop-shadow-sm" />
+              {/* Online pulse indicator */}
+              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-cyan-400 border-2 border-[#0A1B44]"></span>
+              </span>
             </motion.button>
           </div>
         )}
@@ -591,33 +562,42 @@ export default function Chatbot() {
               opacity: 1,
               y: 0,
               scale: 1,
-              width: isExpanded ? "min(620px, calc(100vw - 1.5rem))" : "min(410px, calc(100vw - 1.5rem))",
+              width: isExpanded ? "min(640px, calc(100vw - 1.5rem))" : "min(440px, calc(100vw - 1.5rem))",
               height: isExpanded ? "min(650px, calc(100dvh - 120px))" : "min(530px, calc(100dvh - 130px))",
             }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={{ type: "spring", damping: 28, stiffness: 320 }}
-            className="fixed bottom-3 sm:bottom-6 right-3 sm:right-6 z-[1000] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden backdrop-blur-2xl max-h-[calc(100dvh-110px)]"
+            className="chatbot-container chatbot-root fixed bottom-3 sm:bottom-6 right-3 sm:right-6 z-[1000] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden backdrop-blur-2xl max-h-[calc(100dvh-110px)]"
             style={{
               boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.08)",
             }}
           >
             {/* ================= HEADER ================= */}
-            <div className="relative bg-gradient-to-r from-slate-950 via-slate-900 to-zinc-950 text-white p-4 sm:p-5 select-none overflow-hidden">
-              {/* Subtle top ambient glow bar */}
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-slate-700 to-transparent"></div>
+            <div className="relative bg-gradient-to-r from-[#070D1E] via-[#0A173B] to-[#0A1128] text-white p-4 sm:p-5 select-none overflow-hidden border-b border-slate-800/80">
+              {/* Signature Creovate 3-stripe top ambient bar */}
+              <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-amber-500 via-rose-500 to-sky-400"></div>
               
               <div className="flex items-center justify-between relative z-10">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/80 shadow-md flex items-center justify-center flex-shrink-0">
-                    <Bot size={22} className="text-white" />
+                  <div className="relative w-10 h-10 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center flex-shrink-0 border border-slate-600/40">
+                    <img
+                      src="/assets/images/favicon.png"
+                      alt="Creovate"
+                      className="w-full h-full object-contain p-0.5"
+                    />
+                    {/* Glowing active indicator dot */}
+                    <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-400 border-2 border-[#0A173B]"></span>
+                    </span>
                   </div>
 
                   <div>
                     <h3 className="font-bold text-sm sm:text-base text-white tracking-tight">
                       Creovate Concierge
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-medium mt-0.5">
-                      Senior Technical Advisory • Instant Response
+                    <p className="text-[11px] text-cyan-300 font-medium mt-0.5">
+                      Online • Instant Response
                     </p>
                   </div>
                 </div>
@@ -625,18 +605,9 @@ export default function Chatbot() {
                 {/* Header Action Tools */}
                 <div className="flex items-center gap-1 text-slate-400">
                   <button
-                    onClick={() => setIsMuted(!isMuted)}
-                    title={isMuted ? "Unmute Sound" : "Mute Sound"}
-                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150"
-                    aria-label="Sound Toggle"
-                  >
-                    {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                  </button>
-
-                  <button
                     onClick={handleReset}
                     title="Reset Conversation"
-                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150"
+                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150 cursor-pointer"
                     aria-label="Reset Conversation"
                   >
                     <RotateCcw size={15} />
@@ -645,7 +616,7 @@ export default function Chatbot() {
                   <button
                     onClick={() => setIsExpanded(!isExpanded)}
                     title={isExpanded ? "Standard Size" : "Expand Size"}
-                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150 hidden sm:block"
+                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150 hidden sm:block cursor-pointer"
                     aria-label="Expand Window"
                   >
                     {isExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
@@ -654,7 +625,7 @@ export default function Chatbot() {
                   <button
                     onClick={() => setIsOpen(false)}
                     title="Close"
-                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150"
+                    className="p-2 hover:text-white hover:bg-white/10 rounded-xl transition duration-150 cursor-pointer"
                     aria-label="Close Chat"
                   >
                     <X size={17} />
@@ -665,77 +636,38 @@ export default function Chatbot() {
 
             {/* ================= CHAT STREAM ================= */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 chat-pattern-bg chat-custom-scroll text-sm">
-              {/* Executive Welcome Card (Displayed when no user conversation yet or at top) */}
+              {/* Executive Clean Welcome (Displayed when no conversation yet) */}
               {messages.length === 0 && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3 }}
-                  className="space-y-4"
+                  className="py-3 px-1 flex flex-col items-start text-left"
                 >
-                  {/* Hero Introduction Banner */}
-                  <div className="bg-white/90 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-slate-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                  <h4 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                    How can we help your business today?
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Ask about our custom Web & Mobile Engineering, AI Chatbots, or request an instant scope & quote.
+                  </p>
 
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                        <Sparkles size={12} className="text-slate-700" />
-                        Next-Gen Digital Solutions
-                      </span>
-                    </div>
-
-                    <h4 className="text-base font-bold text-slate-900 tracking-tight">
-                      How can Creovate accelerate your digital roadmap?
-                    </h4>
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      We engineer high-performance web applications, cross-platform mobile apps, and custom AI chatbots tailored to your enterprise needs.
-                    </p>
-
-                    <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                      <span className="flex items-center gap-1 font-medium">
-                        <CheckCircle2 size={13} className="text-emerald-500" /> Free Discovery & Consultation
-                      </span>
-                      <span className="text-slate-400">•</span>
-                      <span className="flex items-center gap-1 font-medium">
-                        <ShieldCheck size={13} className="text-emerald-600" /> Fixed-Bid Milestones
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Capability Cards Selection Grid */}
-                  <div className="grid grid-cols-1 gap-2.5">
-                    {ENTERPRISE_CAPABILITIES.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => handleSendMessage(item.query)}
-                          className="w-full text-left p-3.5 bg-white/95 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-slate-400 shadow-xs interactive-card-glow group transition-all"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-slate-900 text-slate-700 group-hover:text-white flex items-center justify-center transition-colors flex-shrink-0 shadow-2xs">
-                                <Icon size={17} />
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs font-bold text-slate-900 group-hover:text-slate-950 transition-colors">
-                                    {item.title}
-                                  </span>
-                                  <span className="text-[10px] font-medium px-2 py-0.2 rounded-full bg-slate-100 text-slate-600">
-                                    {item.badge}
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                                  {item.desc}
-                                </p>
-                              </div>
-                            </div>
-                            <ChevronRight size={15} className="text-slate-400 group-hover:text-slate-800 group-hover:translate-x-1 transition-all flex-shrink-0" />
-                          </div>
-                        </button>
-                      );
-                    })}
+                  {/* Clean lightweight prompt suggestions with Creovate brand hover */}
+                  <div className="mt-4 w-full flex flex-col gap-2">
+                    {[
+                      { label: "Web Architecture & SaaS Capabilities", query: "Tell me about your Web Development & SaaS capabilities." },
+                      { label: "Mobile Apps (iOS & Android)", query: "What is your approach to Mobile App Development?" },
+                      { label: "Custom AI Chatbots & Workflows", query: "How can you build an AI Chatbot for my company?" },
+                      { label: "Project Timeline & Cost Estimate", query: "How much does a typical project cost and how do you estimate?" },
+                    ].map((item, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleSendMessage(item.query)}
+                        className="w-full text-left px-3.5 py-2.5 rounded-xl bg-white hover:bg-gradient-to-r hover:from-white hover:to-blue-50/70 border border-slate-200/80 hover:border-blue-400/80 shadow-2xs hover:shadow-xs transition-all duration-150 text-xs font-semibold text-slate-700 hover:text-[#0052CC] flex items-center justify-between group cursor-pointer"
+                      >
+                        <span className="truncate pr-2">{item.label}</span>
+                        <ArrowRight size={13} className="text-slate-400 group-hover:text-[#0052CC] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                      </button>
+                    ))}
                   </div>
                 </motion.div>
               )}
@@ -749,18 +681,18 @@ export default function Chatbot() {
                   transition={{ duration: 0.2 }}
                   className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
                 >
-                  <div className="flex items-end gap-2 max-w-[90%] sm:max-w-[85%]">
+                  <div className="flex items-end gap-2 max-w-[96%] sm:max-w-[92%]">
                     {msg.sender === "bot" && (
-                      <div className="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-white flex-shrink-0 shadow-sm mb-1">
-                        <Bot size={16} className="text-white" />
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white p-1 border border-slate-200 flex items-center justify-center flex-shrink-0 shadow-xs mb-1">
+                        <img src="/assets/images/favicon.png" alt="Bot" className="w-full h-full object-contain" />
                       </div>
                     )}
 
                     <div
-                      className={`p-4 rounded-2xl shadow-xs leading-relaxed ${
+                      className={`px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-2xl shadow-xs leading-relaxed ${
                         msg.sender === "user"
-                          ? "bg-slate-900 text-white rounded-br-xs font-medium text-[13.5px] shadow-slate-900/20 border border-slate-800"
-                          : "bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs shadow-sm"
+                          ? "bg-gradient-to-r from-[#081738] via-[#0A2255] to-[#0052CC] text-white shadow-md shadow-blue-950/20 border border-blue-900/60 rounded-br-xs font-medium text-[13.5px]"
+                          : "bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs shadow-sm"
                       }`}
                     >
                       {/* Bot Title Header */}
@@ -772,9 +704,13 @@ export default function Chatbot() {
                         </div>
                       )}
 
-                      <p className="whitespace-pre-line text-[13px] text-slate-700 leading-relaxed font-normal">
-                        {msg.text}
-                      </p>
+                      <div
+                        className={`text-[13px] leading-relaxed space-y-1 ${
+                          msg.sender === "user" ? "text-white font-medium" : "text-slate-700 font-normal"
+                        }`}
+                      >
+                        {renderFormattedText(msg.text, msg.sender === "user")}
+                      </div>
 
                       {/* Highlights Bullet List */}
                       {msg.highlights && msg.highlights.length > 0 && (
@@ -794,7 +730,7 @@ export default function Chatbot() {
                           {msg.techStack.map((tech, idx) => (
                             <span
                               key={idx}
-                              className="text-[10.5px] font-medium px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md border border-slate-200/60"
+                              className="text-[10.5px] font-medium px-2 py-0.5 bg-blue-50 text-[#0052CC] rounded-md border border-blue-200/60"
                             >
                               {tech}
                             </span>
@@ -811,7 +747,7 @@ export default function Chatbot() {
                               href={act.href}
                               target={act.isExternal ? "_blank" : "_self"}
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white rounded-xl transition duration-200 border border-slate-200/90 shadow-2xs group"
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 bg-slate-50 hover:bg-gradient-to-r hover:from-[#0052CC] hover:to-[#0066FF] text-slate-800 hover:text-white rounded-xl transition duration-200 border border-slate-200/90 shadow-2xs group cursor-pointer"
                             >
                               <span>{act.label}</span>
                               {act.isExternal ? (
@@ -838,7 +774,7 @@ export default function Chatbot() {
                         <span>•</span>
                         <button
                           onClick={() => handleCopy(msg.id, `${msg.title ? msg.title + "\n" : ""}${msg.text}`)}
-                          className="hover:text-slate-700 flex items-center gap-1 transition"
+                          className="hover:text-slate-700 flex items-center gap-1 transition cursor-pointer"
                           title="Copy text"
                         >
                           {copiedId === msg.id ? (
@@ -858,7 +794,7 @@ export default function Chatbot() {
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleFeedback(msg.id, "up")}
-                            className={`p-0.5 rounded hover:text-slate-700 transition ${
+                            className={`p-0.5 rounded hover:text-slate-700 transition cursor-pointer ${
                               feedbackGiven[msg.id] === "up" ? "text-emerald-500" : ""
                             }`}
                             title="Helpful"
@@ -867,7 +803,7 @@ export default function Chatbot() {
                           </button>
                           <button
                             onClick={() => handleFeedback(msg.id, "down")}
-                            className={`p-0.5 rounded hover:text-slate-700 transition ${
+                            className={`p-0.5 rounded hover:text-slate-700 transition cursor-pointer ${
                               feedbackGiven[msg.id] === "down" ? "text-rose-500" : ""
                             }`}
                             title="Not helpful"
@@ -888,14 +824,14 @@ export default function Chatbot() {
                   animate={{ opacity: 1, y: 0 }}
                   className="flex items-center gap-2"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0 animate-pulse">
-                    <Bot size={15} />
+                  <div className="w-8 h-8 rounded-xl bg-white p-1 border border-blue-200 flex items-center justify-center flex-shrink-0 shadow-xs animate-pulse">
+                    <img src="/assets/images/favicon.png" alt="Bot" className="w-full h-full object-contain" />
                   </div>
-                  <div className="bg-white border border-slate-200/80 rounded-2xl rounded-bl-xs px-4 py-3 shadow-xs flex items-center gap-2">
-                    <span className="w-2 h-2 bg-slate-600 rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></span>
-                    <span className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></span>
-                    <span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }}></span>
-                    <span className="text-xs text-slate-500 font-medium ml-1 transition-all duration-300">
+                  <div className="bg-white border border-blue-100 rounded-2xl rounded-bl-xs px-4 py-3 shadow-xs flex items-center gap-2">
+                    <span className="w-2 h-2 bg-[#0052CC] rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></span>
+                    <span className="w-2 h-2 bg-[#0066FF] rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></span>
+                    <span className="w-2 h-2 bg-sky-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }}></span>
+                    <span className="text-xs text-slate-600 font-medium ml-1 transition-all duration-300">
                       {typingStatus}
                     </span>
                   </div>
@@ -921,33 +857,22 @@ export default function Chatbot() {
                     type="text"
                     value={inputVal}
                     onChange={(e) => setInputVal(e.target.value)}
-                    placeholder="Ask about web, mobile apps, AI or pricing..."
+                    placeholder="Type your message or ask a question..."
                     disabled={isTyping}
-                    className="w-full pl-4 pr-3 py-3 bg-slate-50 focus:bg-white text-slate-800 text-xs sm:text-sm rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-500/20 focus:border-slate-500 transition-all placeholder:text-slate-400 disabled:opacity-50"
+                    className="w-full pl-4 pr-3 py-3 bg-slate-50 focus:bg-white text-slate-800 text-xs sm:text-sm rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all placeholder:text-slate-400 disabled:opacity-50"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={!inputVal.trim() || isTyping}
-                  className="h-11 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-35 disabled:cursor-not-allowed shadow-md shadow-slate-900/10 flex-shrink-0 font-semibold text-xs border border-slate-700"
-                  aria-label="Send query"
+                  className="h-11 px-4 rounded-2xl bg-gradient-to-r from-[#0052CC] to-[#0066FF] hover:from-[#0041A3] hover:to-[#0052CC] active:scale-95 text-white flex items-center justify-center gap-1.5 transition-all duration-200 disabled:opacity-35 disabled:cursor-not-allowed shadow-md shadow-blue-900/20 flex-shrink-0 font-semibold text-xs border border-blue-400/40 cursor-pointer"
+                  aria-label="Send message"
                 >
                   <Send size={15} />
                   <span className="hidden sm:inline">Send</span>
                 </button>
               </form>
-
-              {/* Enterprise Trust Footer */}
-              <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400 font-medium px-1">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck size={11} className="text-emerald-500" />
-                  Creovate Enterprise AI • Verified Senior Advisory
-                </span>
-                <span className="hidden sm:inline text-slate-300">
-                  Press ↵ Enter to send
-                </span>
-              </div>
             </div>
           </motion.div>
         )}

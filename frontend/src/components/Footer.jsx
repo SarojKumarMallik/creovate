@@ -1,5 +1,5 @@
-// src/components/Footer.jsx
 import React from "react";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   FaFacebookF, 
@@ -13,13 +13,45 @@ import {
   FaClock,
   FaAward,
   FaShieldAlt,
-  FaChevronRight
+  FaChevronRight,
+  FaWhatsapp
 } from "react-icons/fa";
 import { MdEmail, MdLocationOn } from "react-icons/md";
 import { BsFillTelephoneFill } from "react-icons/bs";
+import { projectsData } from "./Projects/projectsData";
+
+const defaultCta = {
+  title: "Want to collaborate with us?",
+  description:
+    "Modern, mobile-responsive websites and custom software built to grow your business.",
+  tagline: "Let's build your next project together.",
+  phone: "+91 9827373867",
+  email: "creovatetechnologies@gmail.com",
+};
+
+const pioneerCta = {
+  title: "Planning a Real Estate Website?",
+  description:
+    "Showcase properties, connect with buyers, and capture enquiries with a custom real estate website.",
+  tagline: "Dream, Invest, Grow – Let's build your digital presence.",
+  phone: "+91 9827373867",
+  email: "creovatetechnologies@gmail.com",
+};
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { pathname } = useLocation();
+  const matchedProject = pathname.startsWith("/projects/")
+    ? projectsData.find((p) => pathname === `/projects/${p.slug}`)
+    : null;
+  const activeCta =
+    pathname === "/projects/pioneer-realty-website"
+      ? pioneerCta
+      : matchedProject?.cta
+        ? { ...defaultCta, ...matchedProject.cta }
+        : defaultCta;
+  const phoneDigits = activeCta.phone.replace(/\D/g, "");
+  const phoneHref = activeCta.phone.replace(/\s+/g, "");
 
   return (
     <footer className="relative mt-20">
@@ -33,89 +65,119 @@ export default function Footer() {
         className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 -mb-12 z-30"
       >
         <div className="relative bg-gradient-to-br from-orange-500 via-orange-400 to-orange-600 rounded-3xl shadow-2xl shadow-orange-500/30 overflow-hidden">
-          
           {/* Premium Background Decorations */}
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl" />
-          
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-white/5 rounded-full blur-3xl pointer-events-none" />
+
           {/* Animated Dots Pattern */}
-          <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 opacity-10 pointer-events-none">
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <pattern
+                  id="dots"
+                  x="0"
+                  y="0"
+                  width="20"
+                  height="20"
+                  patternUnits="userSpaceOnUse"
+                >
                   <circle cx="2" cy="2" r="1.5" fill="white" />
                 </pattern>
               </defs>
               <rect width="100%" height="100%" fill="url(#dots)" />
             </svg>
           </div>
-          
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 p-8 sm:p-10 md:p-12 lg:p-14">
-            
-            {/* Left Side - Text */}
-            <div className="space-y-4 text-white">
-              
-              <motion.h2 
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight"
-              >
-                Want to collaborate <br />
-                <span className="text-white/90">with us?</span>
-              </motion.h2>
-              
-              <motion.div 
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-                className="space-y-3 pt-2"
-              >
-                <div className="flex items-center gap-3 text-white/90 hover:text-white transition-colors group">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
-                    <MdEmail className="w-5 h-5" />
-                  </div>
-                  <a href="mailto:creovatetechnologies@gmail.com" className="text-base sm:text-lg font-medium hover:underline">
-                    creovatetechnologies@gmail.com
-                  </a>
-                </div>
-                <div className="flex items-center gap-3 text-white/90 hover:text-white transition-colors group">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors">
-                    <BsFillTelephoneFill className="w-5 h-5" />
-                  </div>
-                  <a href="tel:+919827373867" className="text-base sm:text-lg font-medium hover:underline">
-                    +91 9827373867
-                  </a>
-                </div>
-              </motion.div>
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-7 sm:p-10 md:p-12 items-center">
+            {/* Left Side - Concise Copy */}
+            <div className="lg:col-span-6 space-y-3.5 text-white">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white/20 border border-white/25 text-white text-xs font-bold uppercase tracking-wider">
+                Let&apos;s Work Together
+              </span>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight">
+                {activeCta.title}
+              </h2>
+              <p className="text-white/95 text-sm sm:text-base leading-relaxed max-w-lg">
+                {activeCta.description}
+              </p>
+              {activeCta.tagline && (
+                <p className="text-amber-100 font-semibold text-sm">
+                  {activeCta.tagline}
+                </p>
+              )}
             </div>
 
-            {/* Right Side - CTA Button & Stats */}
-            <motion.div 
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex flex-col items-start lg:items-end justify-center gap-6"
-            >
-              <motion.a
-                href="/contact"
-                whileHover={{ scale: 1.05, boxShadow: "0 30px 60px rgba(0,0,0,0.2)" }}
-                whileTap={{ scale: 0.95 }}
-                className="group relative px-8 sm:px-10 py-4 sm:py-5 bg-white text-orange-600 font-bold rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden inline-flex items-center gap-3 text-base sm:text-lg"
-              >
-                <span className="relative z-10 flex items-center gap-2">
-                  Let's Connect Now
-                  <FaPaperPlane className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                </span>
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-orange-50 to-white"
-                  initial={{ x: "100%" }}
-                  whileHover={{ x: 0 }}
-                  transition={{ duration: 0.3 }}
-                />
-              </motion.a>
-            </motion.div>
+            {/* Right Side - Contact Details & CTA Buttons */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 sm:p-6 text-white">
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                    <FaWhatsapp className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-white/75 font-bold">
+                      WhatsApp &amp; Call
+                    </p>
+                    <a
+                      href={`tel:${phoneHref}`}
+                      className="text-sm sm:text-base font-bold text-white hover:underline whitespace-nowrap"
+                    >
+                      {activeCta.phone}
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                    <MdEmail className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase tracking-wider text-white/75 font-bold">
+                      Email
+                    </p>
+                    <a
+                      href={`mailto:${activeCta.email}`}
+                      className="text-xs sm:text-base font-bold text-white hover:underline break-all sm:break-normal sm:whitespace-nowrap"
+                    >
+                      {activeCta.email}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-white/20">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white text-orange-600 font-bold rounded-xl shadow-sm hover:bg-orange-50 transition-all text-xs sm:text-sm whitespace-nowrap"
+                >
+                  Free Demo
+                  <FaArrowRight className="w-3 h-3" />
+                </Link>
+                <a
+                  href={`https://wa.me/${phoneDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow-sm hover:bg-emerald-700 transition-all text-xs sm:text-sm whitespace-nowrap"
+                >
+                  <FaWhatsapp className="w-4 h-4" />
+                  WhatsApp
+                </a>
+                <a
+                  href={`tel:${phoneHref}`}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-slate-900 text-white font-bold rounded-xl shadow-sm hover:bg-slate-800 transition-all text-xs sm:text-sm whitespace-nowrap"
+                >
+                  <FaPhoneAlt className="w-3 h-3" />
+                  Call Now
+                </a>
+                <a
+                  href={`mailto:${activeCta.email}`}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white/15 border border-white/30 text-white font-bold rounded-xl hover:bg-white/25 transition-all text-xs sm:text-sm whitespace-nowrap"
+                >
+                  <FaEnvelope className="w-3 h-3" />
+                  Email Us
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </motion.div>
@@ -192,11 +254,13 @@ export default function Footer() {
               </h3>
               <ul className="space-y-3">
                 {[
-                  { name: "Web Development", href: "/service/web-development" },
-                  { name: "CRM Software", href: "/services/crm-software" },
-                  { name: "E-Commerce Solutions", href: "/services/ecommerce" },
-                  { name: "UI & UX Design", href: "/services/ui-ux" },
-                  { name: "Search Engine Optimization", href: "/services/seo" },
+                  { name: "Web Development", href: "/services/web-development" },
+                  { name: "Mobile App Development", href: "/services/mobile-app-development" },
+                  { name: "UI/UX Design", href: "/services/ui-ux-design" },
+                  { name: "AI Chatbot Integration", href: "/services/ai-chatbot-integration" },
+                  { name: "Business Automation", href: "/services/business-automation" },
+                  { name: "Custom Software Development", href: "/services/custom-software-development" },
+                  { name: "SEO Services", href: "/services/seo-services" },
                   { name: "Digital Marketing", href: "/services/digital-marketing" },
                 ].map((item, index) => (
                   <motion.li
@@ -206,15 +270,15 @@ export default function Footer() {
                     transition={{ duration: 0.3, delay: 0.2 + index * 0.05 }}
                     viewport={{ once: true }}
                   >
-                    <a 
-                      href={item.href} 
+                    <Link 
+                      to={item.href} 
                       className="group flex items-center gap-2 text-black/70 hover:text-orange-500 transition-all duration-300"
                     >
                       <FaChevronRight className="w-3.5 h-3.5 text-orange-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" />
                       <span className="text-sm group-hover:translate-x-0.5 transition-transform">
                         {item.name}
                       </span>
-                    </a>
+                    </Link>
                   </motion.li>
                 ))}
               </ul>
@@ -235,8 +299,10 @@ export default function Footer() {
                 {[
                   { name: "Home", href: "/" },
                   { name: "About Us", href: "/about" },
+                  { name: "Services", href: "/services" },
+                  { name: "Projects", href: "/projects" },
                   { name: "Career", href: "/career" },
-                  { name: "Blog", href: "/blog" },
+                  { name: "Blog", href: "/blogs" },
                   { name: "Contact Us", href: "/contact" },
                 ].map((item, index) => (
                   <motion.li
@@ -246,15 +312,15 @@ export default function Footer() {
                     transition={{ duration: 0.3, delay: 0.3 + index * 0.05 }}
                     viewport={{ once: true }}
                   >
-                    <a 
-                      href={item.href} 
+                    <Link 
+                      to={item.href} 
                       className="group flex items-center gap-2 text-black/70 hover:text-orange-500 transition-all duration-300"
                     >
                       <FaChevronRight className="w-3.5 h-3.5 text-orange-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" />
                       <span className="text-sm group-hover:translate-x-0.5 transition-transform">
                         {item.name}
                       </span>
-                    </a>
+                    </Link>
                   </motion.li>
                 ))}
               </ul>

@@ -92,7 +92,7 @@ export default function ServicesSection() {
       ))}
     </motion.div>
 <motion.a
-  href="/service"
+  href="/services"
   whileHover={{
     scale: 1.05,
     backgroundColor: "#f97316",
@@ -223,7 +223,7 @@ export default function ServicesSection() {
     </motion.div>
 
    <motion.a
-  href="/service"
+  href="/services"
   whileHover={{
     scale: 1.05,
     backgroundColor: "#f97316",
@@ -316,7 +316,7 @@ export default function ServicesSection() {
 
     {/* Button */}
     <motion.a
-      href="/service"
+      href="/services"
       whileHover={{
         scale: 1.05,
         backgroundColor: "#f97316",
@@ -449,7 +449,7 @@ export default function ServicesSection() {
 
     {/* Button */}
     <motion.a
-      href="/service"
+      href="/services"
       whileHover={{
         scale: 1.05,
         backgroundColor: "#f97316",

@@ -1,4 +1,5 @@
 import React, { useState, ChangeEvent, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { 
@@ -30,6 +31,7 @@ interface BlogFormData {
   metaTitle: string;
   metaKeywords: string;
   metaDescription: string;
+  metaSchema?: string;
   status: "draft" | "published";
   createdAt?: string;
   image?: string;
@@ -61,7 +63,13 @@ interface ApiResponse {
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const BASE_URL = import.meta.env.VITE_BASE_URL || (import.meta.env.VITE_API_URL?.startsWith('http') ? import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '') : '');
 
-const Createblog: React.FC = () => {
+interface CreateblogProps {
+  mode?: "add" | "manage" | "edit";
+}
+
+const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
+  const navigate = useNavigate();
+  const { id: routeBlogId } = useParams<{ id: string }>();
   const [blogs, setBlogs] = useState<BlogFormData[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCategories, setLoadingCategories] = useState<boolean>(false);
@@ -73,6 +81,7 @@ const Createblog: React.FC = () => {
     metaTitle: "",
     metaKeywords: "",
     metaDescription: "",
+    metaSchema: "",
     status: "draft",
   });
 
@@ -81,7 +90,7 @@ const Createblog: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState<boolean>(false);
+  const [showForm, setShowForm] = useState<boolean>(mode === "add");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -94,6 +103,70 @@ const Createblog: React.FC = () => {
   const blogsPerPage = 5;
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalItems, setTotalItems] = useState<number>(0);
+
+  // Sync view when switching between Add Post, Edit Post, and Manage Posts routes
+  useEffect(() => {
+    if (mode === "add") {
+      setShowForm(true);
+      setIsEditing(false);
+      setEditingId(null);
+      setFormData({
+        title: "",
+        slug: "",
+        category: "",
+        content: "",
+        metaTitle: "",
+        metaKeywords: "",
+        metaDescription: "",
+        metaSchema: "",
+        status: "draft",
+      });
+      setImage(null);
+      setImagePreview(null);
+    } else if (mode === "edit" && routeBlogId) {
+      setShowForm(true);
+      (async () => {
+        try {
+          const response = await fetch(`${API_URL}/blogs/${routeBlogId}`, {
+            credentials: "include",
+          });
+          const result: ApiResponse = await response.json();
+          if (result.success && result.data) {
+            const blogData = result.data;
+            setFormData({
+              id: blogData._id,
+              _id: blogData._id,
+              title: blogData.title,
+              slug: blogData.slug,
+              category: blogData.category,
+              content: blogData.content,
+              metaTitle: blogData.metaTitle || "",
+              metaKeywords: blogData.metaKeywords || "",
+              metaDescription: blogData.metaDescription || "",
+              metaSchema: blogData.metaSchema || "",
+              status: blogData.status,
+              image: blogData.image,
+            });
+            setEditingId(blogData._id);
+            setIsEditing(true);
+            setImage(null);
+            setImagePreview(blogData.image ? getImageUrl(blogData.image) : null);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            showNotification("error", result.message || "Failed to load blog post");
+            navigate("/blog/manage");
+          }
+        } catch {
+          showNotification("error", "Failed to load blog post");
+          navigate("/blog/manage");
+        }
+      })();
+    } else {
+      setShowForm(false);
+      setIsEditing(false);
+      setEditingId(null);
+    }
+  }, [mode, routeBlogId]);
 
   // Helper function to get image URL
   const getImageUrl = (imagePath: string | undefined) => {
@@ -273,6 +346,7 @@ const Createblog: React.FC = () => {
       metaTitle: "",
       metaKeywords: "",
       metaDescription: "",
+      metaSchema: "",
       status: "draft",
     });
     setImage(null);
@@ -281,49 +355,13 @@ const Createblog: React.FC = () => {
     setEditingId(null);
   };
 
-  const handleEdit = async (blog: BlogFormData) => {
+  const handleEdit = (blog: BlogFormData) => {
     const blogId = blog._id || blog.id;
     if (!blogId) {
       showNotification('error', 'Invalid blog ID');
       return;
     }
-
-    try {
-      const response = await fetch(`${API_URL}/blogs/${blogId}`);
-      const result: ApiResponse = await response.json();
-
-      if (result.success) {
-        const blogData = result.data;
-        setFormData({
-          id: blogData._id,
-          _id: blogData._id,
-          title: blogData.title,
-          slug: blogData.slug,
-          category: blogData.category,
-          content: blogData.content,
-          metaTitle: blogData.metaTitle || '',
-          metaKeywords: blogData.metaKeywords || '',
-          metaDescription: blogData.metaDescription || '',
-          status: blogData.status,
-          image: blogData.image,
-        });
-        setEditingId(blogData._id);
-        setIsEditing(true);
-        setShowForm(true);
-        if (blogData.image) {
-          const imageUrl = getImageUrl(blogData.image);
-          setImagePreview(imageUrl);
-        } else {
-          setImagePreview(null);
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        showNotification('error', result.message || 'Failed to fetch blog details');
-      }
-    } catch (error) {
-      console.error('Error fetching blog details:', error);
-      showNotification('error', 'Failed to fetch blog details');
-    }
+    navigate(`/blog/edit/${blogId}`);
   };
 
   const handleDelete = (id: string) => {
@@ -340,6 +378,7 @@ const Createblog: React.FC = () => {
       try {
         const response = await fetch(`${API_URL}/blogs/${deleteId}`, {
           method: 'DELETE',
+          credentials: 'include',
         });
         const result: ApiResponse = await response.json();
 
@@ -370,6 +409,7 @@ const Createblog: React.FC = () => {
       formDataToSend.append('metaTitle', formData.metaTitle);
       formDataToSend.append('metaKeywords', formData.metaKeywords);
       formDataToSend.append('metaDescription', formData.metaDescription);
+      formDataToSend.append('metaSchema', formData.metaSchema || '');
       formDataToSend.append('status', status);
 
       if (image) {
@@ -386,6 +426,7 @@ const Createblog: React.FC = () => {
 
       const response = await fetch(url, {
         method,
+        credentials: 'include',
         body: formDataToSend,
       });
 
@@ -396,6 +437,7 @@ const Createblog: React.FC = () => {
         resetForm();
         setShowForm(false);
         fetchBlogs();
+        navigate('/blog/manage');
       } else {
         showNotification('error', result.message || 'Failed to save blog');
       }
@@ -426,70 +468,81 @@ const Createblog: React.FC = () => {
         </div>
       )}
 
-      {/* Top Gradient */}
-      <div className="h-2 bg-gradient-to-r from-[#FF6B00] via-[#2563EB] to-[#00C2FF]" />
-
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-6">
-          <div className="border-b p-6 flex justify-between items-center">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+          <div className="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-white to-orange-50/40">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">
-                {showForm ? (isEditing ? "Edit Blog" : "Create New Blog") : "Blog Management"}
-              </h1>
-              <p className="text-gray-500 mt-1">
-                {showForm ? "Publish engaging content for your website." : "Manage your blog posts"}
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-slate-900">
+                  {showForm ? (isEditing ? "Edit Blog Post" : "Add New Blog Post") : "Manage Blog Posts"}
+                </h1>
+                {!showForm && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
+                    {totalItems} Total
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-slate-500 mt-1">
+                {showForm
+                  ? "Write, optimize SEO metadata, and publish directly to your website."
+                  : "Search, filter, edit, and manage all published and draft articles."}
               </p>
             </div>
             {!showForm && (
               <button
-                onClick={() => {
-                  resetForm();
-                  setShowForm(true);
-                }}
-                className="bg-gradient-to-r from-[#FF6B00] via-[#2563EB] to-[#00C2FF] text-white px-6 py-2 rounded-lg flex items-center gap-2 hover:opacity-90 transition"
+                type="button"
+                onClick={() => navigate("/blog/add")}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-semibold shadow-md shadow-orange-500/20 transition-all shrink-0"
               >
-                <Plus size={20} />
-                Create New Blog
+                <Plus size={18} />
+                Add New Post
               </button>
             )}
           </div>
 
           {/* Search and Filter */}
           {!showForm && (
-            <div className="p-6 flex flex-wrap gap-4 items-center justify-between border-b">
-              <div className="flex flex-wrap gap-4 items-center flex-1">
-                <div className="relative flex-1 min-w-[200px]">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                  <input
-                    type="text"
-                    placeholder="Search blogs..."
-                    value={searchTerm}
-                    onChange={(e) => {
-                      setSearchTerm(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#2563EB] outline-none"
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <Filter size={20} className="text-gray-400" />
-                  <select
-                    value={filterStatus}
-                    onChange={(e) => {
-                      setFilterStatus(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    className="border rounded-lg px-4 py-2 focus:ring-2 focus:ring-[#2563EB] outline-none"
-                  >
-                    <option value="all">All Status</option>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </div>
+            <div className="px-6 py-4 flex flex-col md:flex-row gap-4 md:items-center justify-between border-b border-slate-200 bg-white">
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <input
+                  type="text"
+                  placeholder="Search by title, category, or content..."
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/15 outline-none transition"
+                />
               </div>
-              <div className="text-sm text-gray-500">
-                {totalItems} blog{totalItems !== 1 ? 's' : ''} found
+
+              <div className="flex flex-wrap items-center gap-2">
+                {(["all", "published", "draft"] as const).map((st) => {
+                  const active = filterStatus === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setFilterStatus(st);
+                        setCurrentPage(1);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all border ${
+                        active
+                          ? st === "published"
+                            ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                            : st === "draft"
+                              ? "bg-amber-500 text-white border-amber-500 shadow-sm"
+                              : "bg-slate-900 text-white border-slate-900 shadow-sm"
+                          : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      {st === "all" ? "All Posts" : st}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -498,90 +551,131 @@ const Createblog: React.FC = () => {
           {!showForm && (
             <div className="overflow-x-auto">
               {loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader className="animate-spin text-[#2563EB]" size={40} />
+                <div className="flex flex-col items-center justify-center py-16 gap-3">
+                  <Loader className="animate-spin text-orange-500" size={34} />
+                  <p className="text-sm text-slate-500">Loading blog posts...</p>
                 </div>
               ) : blogs.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="text-gray-400 text-lg">No blogs found</div>
-                  <p className="text-gray-500 mt-2">Create your first blog post to get started</p>
+                <div className="text-center py-16 px-4">
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                    <Filter size={24} />
+                  </div>
+                  <div className="text-slate-900 font-semibold text-base">No blog posts found</div>
+                  <p className="text-slate-500 text-sm mt-1 mb-5">
+                    Try adjusting your search or create your first article.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/blog/add")}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm font-semibold hover:from-orange-600 hover:to-orange-700"
+                  >
+                    <Plus size={16} />
+                    Add New Post
+                  </button>
                 </div>
               ) : (
                 <>
-                  <table className="w-full">
-                    <thead className="bg-gray-50">
+                  <table className="w-full text-left">
+                    <thead className="bg-slate-50 border-b border-slate-200">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Blog</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Views</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th className="px-6 py-3.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Article</th>
+                        <th className="px-6 py-3.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Category</th>
+                        <th className="px-6 py-3.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Views</th>
+                        <th className="px-6 py-3.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Published Date</th>
+                        <th className="px-6 py-3.5 text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y divide-slate-100">
                       {blogs.map((blog) => {
                         const blogId = blog._id || blog.id;
                         const imageUrl = getImageUrl(blog.image);
                         const hasImageError = imageErrors[blogId || ''];
-                        
+
                         return (
-                          <tr key={blogId} className="hover:bg-gray-50 transition">
+                          <tr key={blogId} className="hover:bg-orange-50/30 transition-colors">
                             <td className="px-6 py-4">
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-3.5">
                                 {imageUrl && !hasImageError ? (
-                                  <img 
-                                    src={imageUrl} 
-                                    alt={blog.title} 
-                                    className="w-12 h-12 rounded-lg object-cover"
+                                  <img
+                                    src={imageUrl}
+                                    alt={blog.title}
+                                    className="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0 shadow-sm"
                                     onError={() => handleImageError(blogId || '')}
                                   />
                                 ) : (
-                                  <div className="w-12 h-12 rounded-lg bg-gray-200 flex items-center justify-center">
-                                    <span className="text-gray-400 text-xs">No img</span>
+                                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center shrink-0">
+                                    <span className="text-slate-400 text-[11px] font-semibold">No img</span>
                                   </div>
                                 )}
-                                <div>
-                                  <div className="font-medium text-gray-900 line-clamp-1">{blog.title}</div>
-                                  <div className="text-sm text-gray-500">/{blog.slug}</div>
+                                <div className="min-w-0 max-w-sm">
+                                  <div className="font-semibold text-slate-900 text-sm line-clamp-1">
+                                    {blog.title}
+                                  </div>
+                                  <div className="text-xs text-slate-500 font-mono truncate mt-0.5">
+                                    /blog/{blog.slug}
+                                  </div>
                                 </div>
                               </div>
                             </td>
-                            <td className="px-6 py-4">
-                              <span className="px-2 py-1 text-xs rounded-full bg-indigo-100 text-indigo-700">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
                                 {blog.category}
                               </span>
                             </td>
-                            <td className="px-6 py-4">
-                              <span className={`px-2 py-1 text-xs rounded-full font-medium ${
-                                blog.status === 'published' 
-                                  ? 'bg-green-100 text-green-700' 
-                                  : 'bg-yellow-100 text-yellow-700'
-                              }`}>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full font-semibold ${
+                                  blog.status === 'published'
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                }`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    blog.status === 'published' ? 'bg-emerald-500' : 'bg-amber-500'
+                                  }`}
+                                />
                                 {blog.status.charAt(0).toUpperCase() + blog.status.slice(1)}
                               </span>
                             </td>
-                            <td className="px-6 py-4 text-sm text-gray-500">
-                              {blog.views || 0}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+                                <Eye size={13} className="text-slate-400" />
+                                {blog.views || 0}
+                              </span>
                             </td>
-                            <td className="px-6 py-4 text-sm text-gray-500">
-                              {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString() : '-'}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className="inline-flex items-center gap-1.5 text-xs text-slate-600">
+                                <Calendar size={13} className="text-slate-400" />
+                                {blog.createdAt
+                                  ? new Date(blog.createdAt).toLocaleDateString('en-IN', {
+                                      day: '2-digit',
+                                      month: 'short',
+                                      year: 'numeric',
+                                    })
+                                  : '-'}
+                              </span>
                             </td>
-                            <td className="px-6 py-4 text-right">
+                            <td className="px-6 py-4 text-right whitespace-nowrap">
                               <div className="flex items-center justify-end gap-2">
                                 <button
+                                  type="button"
                                   onClick={() => handleEdit(blog)}
-                                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-100 hover:bg-blue-100 rounded-lg transition"
                                   title="Edit blog"
                                 >
-                                  <Edit size={18} />
+                                  <Edit size={14} />
+                                  Edit
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => handleDelete(blogId || '')}
-                                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 border border-red-100 hover:bg-red-100 rounded-lg transition"
                                   title="Delete blog"
                                 >
-                                  <Trash2 size={18} />
+                                  <Trash2 size={14} />
+                                  Delete
                                 </button>
                               </div>
                             </td>
@@ -593,37 +687,41 @@ const Createblog: React.FC = () => {
 
                   {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="px-6 py-4 flex items-center justify-between border-t">
-                      <div className="text-sm text-gray-500">
-                        Showing {Math.min((currentPage - 1) * blogsPerPage + 1, totalItems)} to {Math.min(currentPage * blogsPerPage, totalItems)} of {totalItems} entries
+                    <div className="px-6 py-4 flex flex-col sm:flex-row gap-3 sm:items-center justify-between border-t border-slate-200 bg-slate-50/60">
+                      <div className="text-xs font-medium text-slate-500">
+                        Showing {Math.min((currentPage - 1) * blogsPerPage + 1, totalItems)} to{" "}
+                        {Math.min(currentPage * blogsPerPage, totalItems)} of {totalItems} posts
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex items-center gap-1.5">
                         <button
-                          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                          type="button"
+                          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                           disabled={currentPage === 1}
-                          className="p-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-2 border border-slate-200 bg-white rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          <ChevronLeft size={18} />
+                          <ChevronLeft size={16} />
                         </button>
                         {[...Array(totalPages)].map((_, index) => (
                           <button
                             key={index}
+                            type="button"
                             onClick={() => setCurrentPage(index + 1)}
-                            className={`px-3 py-1 rounded-lg ${
+                            className={`w-8 h-8 rounded-lg text-xs font-bold transition ${
                               currentPage === index + 1
-                                ? 'bg-[#2563EB] text-white'
-                                : 'border hover:bg-gray-50'
+                                ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-sm'
+                                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                             }`}
                           >
                             {index + 1}
                           </button>
                         ))}
                         <button
-                          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                          type="button"
+                          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                           disabled={currentPage === totalPages}
-                          className="p-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-2 border border-slate-200 bg-white rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          <ChevronRight size={18} />
+                          <ChevronRight size={16} />
                         </button>
                       </div>
                     </div>
@@ -747,6 +845,41 @@ const Createblog: React.FC = () => {
                         {formData.metaDescription.length}/160 characters
                       </p>
                     </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <label className="block text-sm font-semibold">
+                          Schema Markup (JSON-LD)
+                        </label>
+                        {formData.metaSchema?.trim() && (() => {
+                          try {
+                            JSON.parse(formData.metaSchema);
+                            return (
+                              <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                Valid JSON
+                              </span>
+                            );
+                          } catch {
+                            return (
+                              <span className="text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
+                                Invalid JSON
+                              </span>
+                            );
+                          }
+                        })()}
+                      </div>
+                      <textarea
+                        rows={6}
+                        name="metaSchema"
+                        value={formData.metaSchema || ""}
+                        onChange={handleChange}
+                        placeholder={`{\n  "@context": "https://schema.org",\n  "@type": "BlogPosting",\n  "headline": "Your blog title"\n}`}
+                        className="w-full border rounded-lg p-3 font-mono text-xs focus:ring-2 focus:ring-[#2563EB] outline-none transition"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        Optional custom JSON-LD schema rendered on this blog page for SEO and AI search.
+                      </p>
+                    </div>
                   </div>
                 </div>
 
@@ -818,44 +951,76 @@ const Createblog: React.FC = () => {
                   <div className="bg-gray-50 border rounded-lg p-5">
                     <h3 className="font-semibold mb-4 text-gray-800">Publish Settings</h3>
 
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold mb-2">
-                        Status
-                      </label>
-                      <select
-                        name="status"
-                        value={formData.status}
-                        onChange={handleChange}
-                        className="w-full border rounded-lg p-3 focus:ring-2 focus:ring-[#2563EB] outline-none transition"
+                    {/* Draft / Published Toggle */}
+                    <div className="mb-5 flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-xl p-3.5">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">
+                          {formData.status === "published" ? "Published" : "Draft"}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {formData.status === "published"
+                            ? "Visible on the live website"
+                            : "Hidden until published"}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={formData.status === "published"}
+                        aria-label="Toggle blog publish status"
+                        onClick={() =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            status: prev.status === "published" ? "draft" : "published",
+                          }))
+                        }
+                        className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 ${
+                          formData.status === "published"
+                            ? "bg-emerald-500"
+                            : "bg-slate-300"
+                        }`}
                       >
-                        <option value="draft">Draft</option>
-                        <option value="published">Published</option>
-                      </select>
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                            formData.status === "published"
+                              ? "translate-x-7"
+                              : "translate-x-1"
+                          }`}
+                        />
+                      </button>
                     </div>
 
                     <div className="space-y-3 mt-4">
                       <button
-                        onClick={() => handleSubmit("draft")}
+                        type="button"
+                        onClick={() => handleSubmit(formData.status)}
                         disabled={isSubmitting}
-                        className="w-full bg-gray-700 hover:bg-gray-800 text-white py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className={`w-full text-white py-3 rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm ${
+                          formData.status === "published"
+                            ? "bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700"
+                            : "bg-slate-800 hover:bg-slate-900"
+                        }`}
                       >
                         {isSubmitting ? <Loader className="animate-spin" size={20} /> : null}
-                        {isSubmitting ? "Saving..." : "Save Draft"}
+                        {isSubmitting
+                          ? formData.status === "published"
+                            ? "Publishing..."
+                            : "Saving..."
+                          : isEditing
+                            ? formData.status === "published"
+                              ? "Update & Publish"
+                              : "Update Draft"
+                            : formData.status === "published"
+                              ? "Publish Blog"
+                              : "Save Blog"}
                       </button>
 
                       <button
-                        onClick={() => handleSubmit("published")}
-                        disabled={isSubmitting}
-                        className="w-full bg-gradient-to-r from-[#FF6B00] via-[#2563EB] to-[#00C2FF] hover:opacity-90 text-white py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                      >
-                        {isSubmitting ? <Loader className="animate-spin" size={20} /> : null}
-                        {isSubmitting ? "Publishing..." : "Publish Blog"}
-                      </button>
-
-                      <button
+                        type="button"
                         onClick={() => {
                           resetForm();
                           setShowForm(false);
+                          navigate('/blog/manage');
                         }}
                         className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-50 transition"
                       >

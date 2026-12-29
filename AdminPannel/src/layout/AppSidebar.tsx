@@ -1,337 +1,372 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-
-// Lucide Icons
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  FolderPlusIcon,
-  TrophyIcon,
-  MessageSquareIcon,
+  ChevronDown,
+  FilePlus2,
+  FileText,
+  FolderKanban,
+  Globe,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  MessageSquare,
+  Star,
+  X,
 } from "lucide-react";
-
-// React Icons (Heroicons)
-import {
-  HiOutlineViewGrid as GridIcon,
-  HiOutlineUserCircle as UserCircleIcon,
-  HiOutlineBookOpen as BookOpenIcon,
-  HiOutlineUsers as UsersIcon,
-  HiOutlineClipboardList as ClipboardListIcon,
-  HiOutlineCreditCard as CreditCardIcon,
-  HiOutlineChat as ChatIcon,
-  HiOutlineChartBar as ChartBarIcon,
-  HiOutlineBell as BellIcon,
-  HiOutlinePhotograph as PhotographIcon,
-  HiOutlineCog as CogIcon,
-  HiOutlineDotsHorizontal as HorizontaLDots,
-  HiChevronDown as ChevronDownIcon,
-  HiOutlineBriefcase as BriefcaseIcon,
-  HiOutlineDocumentText as BlogIcon,
-  HiOutlineCollection as CategoryIcon,
-} from "react-icons/hi";
-
 import { useSidebar } from "../context/SidebarContext";
-import companylogo from "../Asserts/creovate_new.png";
+import { useAuth } from "../context/AuthContext";
+import companyLogo from "../Asserts/creovate_new.png";
 
-// Types
-interface SubItem {
-  name: string;
-  path: string;
-}
-
-interface NavItem {
-  icon: JSX.Element;
-  name: string;
-  path?: string;
-  subItems?: SubItem[];
-}
-
-interface OpenSubmenuState {
-  index: number;
-}
-
-const navItems: NavItem[] = [
-  { icon: <GridIcon />, name: "Dashboard", path: "/" },
-  { icon: <BlogIcon />, name: "Blog Management", path: "/create-blog" },
-  { icon: <CategoryIcon />, name: "Category Management", path: "/create-category" },
-
-  
-  // {
-  //   icon: <BookOpenIcon />,
-  //   name: "Blog Management",
-  //   subItems: [
-  //     { name: "Blog Posting", path: "/create-blog" },
-  //     { name: "Create Category", path: "/create-category" },
-  //   ],
-  // },
-
-  
-
-  
+const blogSubItems = [
+  { name: "Add Post", path: "/blog/add", icon: FilePlus2 },
+  { name: "Manage Posts", path: "/blog/manage", icon: ListChecks },
 ];
 
-const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered } = useSidebar();
+const seoSubItems = [
+  { name: "Add Page SEO", path: "/page-seo/add", icon: FilePlus2 },
+  { name: "Manage Page SEO", path: "/page-seo/manage", icon: ListChecks },
+];
+
+const testimonialSubItems = [
+  { name: "Add Testimonial", path: "/testimonials/add", icon: FilePlus2 },
+  { name: "Manage Testimonials", path: "/testimonials/manage", icon: ListChecks },
+];
+
+export default function AppSidebar() {
+  const { isMobileOpen, toggleMobileSidebar } = useSidebar();
+  const { logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const [openSubmenu, setOpenSubmenu] = useState<OpenSubmenuState | null>(null);
-  const [subMenuHeight, setSubMenuHeight] = useState<Record<number, number>>({});
-  const subMenuRefs = useRef<Record<number, HTMLDivElement | null>>({});
-  const sidebarRef = useRef<HTMLDivElement>(null);
-
-  const isActive = useCallback(
-    (path: string): boolean => location.pathname === path,
-    [location.pathname]
+  const isBlogSection =
+    location.pathname.startsWith("/blog/") ||
+    location.pathname === "/create-blog";
+  const isSeoSection =
+    location.pathname.startsWith("/page-seo/") ||
+    location.pathname === "/page-seo";
+  const isTestimonialSection =
+    location.pathname.startsWith("/testimonials/") ||
+    location.pathname === "/testimonials";
+  const [blogMenuOpen, setBlogMenuOpen] = useState(isBlogSection);
+  const [seoMenuOpen, setSeoMenuOpen] = useState(isSeoSection);
+  const [testimonialMenuOpen, setTestimonialMenuOpen] = useState(
+    isTestimonialSection
   );
 
   useEffect(() => {
-    let matched = false;
-    navItems.forEach((nav, index) => {
-      nav.subItems?.forEach((sub) => {
-        if (isActive(sub.path)) {
-          setOpenSubmenu({ index });
-          matched = true;
-        }
-      });
-    });
-    if (!matched) setOpenSubmenu(null);
-  }, [location.pathname, isActive]);
+    if (isBlogSection) {
+      setBlogMenuOpen(true);
+    }
+  }, [isBlogSection]);
 
   useEffect(() => {
-    if (openSubmenu !== null) {
-      const key = openSubmenu.index;
-      if (subMenuRefs.current[key]) {
-        setSubMenuHeight((prev) => ({
-          ...prev,
-          [key]: subMenuRefs.current[key]?.scrollHeight || 0,
-        }));
-      }
+    if (isSeoSection) {
+      setSeoMenuOpen(true);
     }
-  }, [openSubmenu]);
+  }, [isSeoSection]);
 
-  const handleSubmenuToggle = (index: number): void => {
-    setOpenSubmenu((prev) => (prev?.index === index ? null : { index }));
+  useEffect(() => {
+    if (isTestimonialSection) {
+      setTestimonialMenuOpen(true);
+    }
+  }, [isTestimonialSection]);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
+
+  const closeOnMobile = () => {
+    if (isMobileOpen) toggleMobileSidebar();
   };
 
   return (
     <aside
-      ref={sidebarRef}
-      className={`fixed top-16 lg:top-0 left-0 px-5 
-      h-[calc(100vh-64px)] lg:h-screen 
-      overflow-hidden z-50 
-      bg-[#1e293b]
-      border-r border-[#334155]
-      text-[#cbd5e1]
-      transition-all duration-300
-      ${isExpanded || isMobileOpen || isHovered ? "w-[320px]" : "w-[95px]"}
-      ${isMobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
+      className={`fixed top-0 left-0 z-50 h-screen w-64 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-r border-slate-800 text-slate-200 flex flex-col transition-transform duration-200 shadow-xl ${
+        isMobileOpen ? "translate-x-0" : "-translate-x-full"
+      } lg:translate-x-0`}
     >
-      <div
-        className={`py-5 flex ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-        }`}
-      >
-        <Link to="/">
-          <div className="bg-white rounded-lg p-2 shadow-sm">
-            <img
-              src={companylogo}
-              alt="Company Logo"
-              width={isExpanded || isHovered || isMobileOpen ? 150 : 32}
-              height={isExpanded || isHovered || isMobileOpen ? 40 : 32}
-              className="object-contain"
-            />
-          </div>
+      {/* Top Brand Header */}
+      <div className="h-16 px-4 border-b border-white/10 flex items-center justify-between shrink-0">
+        <Link
+          to="/"
+          className="flex items-center bg-white rounded-lg px-2.5 py-1.5 shadow-sm"
+          onClick={closeOnMobile}
+        >
+          <img
+            src={companyLogo}
+            alt="Creovate Technologies"
+            className="h-7 w-auto object-contain"
+          />
         </Link>
+        <button
+          type="button"
+          onClick={toggleMobileSidebar}
+          aria-label="Close sidebar"
+          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
-      {/* MENU CONTAINER WITH SCROLL - HIDDEN SCROLLBAR */}
-      <div 
-        className="flex flex-col h-[calc(100%-80px)] overflow-y-auto overflow-x-hidden pr-2 duration-300
-        scrollbar-hide
-        [-ms-overflow-style:none]
-        [scrollbar-width:none]"
-      >
-        <nav className="pb-6">
-          <h2
-            className={`mb-4 text-xs uppercase text-[#64748b] flex leading-[20px] sticky top-0 bg-[#1e293b] z-10 py-2
-            ${!isExpanded && !isHovered ? "lg:justify-center" : ""}`}
-          >
-            {isExpanded || isHovered || isMobileOpen ? (
-              "Main Menu"
-            ) : (
-              <HorizontaLDots className="size-6 text-[#94a3b8]" />
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <p className="px-3 mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
+          Main Menu
+        </p>
+        <ul className="space-y-1.5">
+          {/* Dashboard */}
+          <li>
+            <Link
+              to="/"
+              onClick={closeOnMobile}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                location.pathname === "/"
+                  ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-lg shadow-orange-500/25"
+                  : "text-slate-300 hover:bg-blue-500/10 hover:text-white"
+              }`}
+            >
+              <span
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  location.pathname === "/" ? "bg-white/20 text-white" : "bg-white/5"
+                }`}
+              >
+                <LayoutDashboard
+                  className={`w-4 h-4 ${
+                    location.pathname === "/" ? "text-white" : "text-blue-400"
+                  }`}
+                />
+              </span>
+              <span className="truncate">Dashboard</span>
+            </Link>
+          </li>
+
+          {/* Blog Management Dropdown */}
+          <li>
+            <button
+              type="button"
+              onClick={() => setBlogMenuOpen((prev) => !prev)}
+              aria-expanded={blogMenuOpen}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                isBlogSection
+                  ? "bg-white/10 text-white font-semibold"
+                  : "text-slate-300 hover:bg-emerald-500/10 hover:text-white"
+              }`}
+            >
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-white/5">
+                <FileText className="w-4 h-4 text-emerald-400" />
+              </span>
+              <span className="truncate flex-1 text-left">Blog Management</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                  blogMenuOpen ? "rotate-180 text-white" : ""
+                }`}
+              />
+            </button>
+
+            {blogMenuOpen && (
+              <ul className="mt-1.5 ml-5 pl-3 border-l border-white/10 space-y-1">
+                {blogSubItems.map(({ name, path, icon: SubIcon }) => {
+                  const active =
+                    location.pathname === path ||
+                    (path === "/blog/manage" &&
+                      location.pathname === "/create-blog");
+                  return (
+                    <li key={path}>
+                      <Link
+                        to={path}
+                        onClick={closeOnMobile}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all ${
+                          active
+                            ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-md shadow-orange-500/20"
+                            : "text-slate-400 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        <SubIcon className="w-4 h-4 shrink-0" />
+                        <span>{name}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          </h2>
+          </li>
 
-          <ul className="flex flex-col gap-4">
-            {navItems.map((nav, index) => (
-              <li key={nav.name + index}>
-                {nav.subItems ? (
-                  <button
-                    onClick={() => handleSubmenuToggle(index)}
-                    className={`menu-item group cursor-pointer w-full text-left ${
-                      openSubmenu?.index === index
-                        ? "menu-item-active"
-                        : "menu-item-inactive"
-                    } ${!isExpanded && !isHovered ? "lg:justify-center" : ""}`}
-                  >
-                    <span className="menu-item-icon-size">{nav.icon}</span>
+          {/* Categories */}
+          <li>
+            <Link
+              to="/create-category"
+              onClick={closeOnMobile}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                location.pathname === "/create-category"
+                  ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-lg shadow-orange-500/25"
+                  : "text-slate-300 hover:bg-violet-500/10 hover:text-white"
+              }`}
+            >
+              <span
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  location.pathname === "/create-category"
+                    ? "bg-white/20 text-white"
+                    : "bg-white/5"
+                }`}
+              >
+                <FolderKanban
+                  className={`w-4 h-4 ${
+                    location.pathname === "/create-category"
+                      ? "text-white"
+                      : "text-violet-400"
+                  }`}
+                />
+              </span>
+              <span className="truncate">Categories</span>
+            </Link>
+          </li>
 
-                    {(isExpanded || isHovered || isMobileOpen) && (
-                      <>
-                        <span className="menu-item-text whitespace-nowrap overflow-hidden text-ellipsis">
-                          {nav.name}
-                        </span>
-                        <ChevronDownIcon
-                          className={`ml-auto w-5 h-5 transition-all flex-shrink-0 ${
-                            openSubmenu?.index === index ? "rotate-180" : ""
-                          }`}
-                        />
-                      </>
-                    )}
-                  </button>
-                ) : (
-                  nav.path && (
-                    <Link
-                      to={nav.path}
-                      className={`menu-item group ${
-                        isActive(nav.path)
-                          ? "menu-item-active"
-                          : "menu-item-inactive"
-                      }`}
-                    >
-                      <span className="menu-item-icon-size">{nav.icon}</span>
-                      {(isExpanded || isHovered || isMobileOpen) && (
-                        <span className="menu-item-text whitespace-nowrap overflow-hidden text-ellipsis">
-                          {nav.name}
-                        </span>
-                      )}
-                    </Link>
-                  )
-                )}
+          {/* Page SEO Dropdown */}
+          <li>
+            <button
+              type="button"
+              onClick={() => setSeoMenuOpen((prev) => !prev)}
+              aria-expanded={seoMenuOpen}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                isSeoSection
+                  ? "bg-white/10 text-white font-semibold"
+                  : "text-slate-300 hover:bg-cyan-500/10 hover:text-white"
+              }`}
+            >
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-white/5">
+                <Globe className="w-4 h-4 text-cyan-400" />
+              </span>
+              <span className="truncate flex-1 text-left">Page SEO</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                  seoMenuOpen ? "rotate-180 text-white" : ""
+                }`}
+              />
+            </button>
 
-                {nav.subItems &&
-                  (isExpanded || isHovered || isMobileOpen) && (
-                    <div
-                      ref={(el) => {
-                        subMenuRefs.current[index] = el;
-                      }}
-                      className="overflow-hidden transition-all duration-300"
-                      style={{
-                        height:
-                          openSubmenu?.index === index
-                            ? `${subMenuHeight[index] || 'auto'}px`
-                            : "0px",
-                      }}
-                    >
-                      <ul className="mt-2 space-y-1 ml-9">
-                        {nav.subItems.map((sub) => (
-                          <li key={sub.path}>
-                            <Link
-                              to={sub.path}
-                              className={`menu-dropdown-item ${
-                                isActive(sub.path)
-                                  ? "menu-dropdown-item-active"
-                                  : "menu-dropdown-item-inactive"
-                              }`}
-                            >
-                              {sub.name}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-              </li>
-            ))}
-          </ul>
-        </nav>
+            {seoMenuOpen && (
+              <ul className="mt-1.5 ml-5 pl-3 border-l border-white/10 space-y-1">
+                {seoSubItems.map(({ name, path, icon: SubIcon }) => {
+                  const active =
+                    location.pathname === path ||
+                    (path === "/page-seo/manage" &&
+                      location.pathname === "/page-seo");
+                  return (
+                    <li key={path}>
+                      <Link
+                        to={path}
+                        onClick={closeOnMobile}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all ${
+                          active
+                            ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-md shadow-orange-500/20"
+                            : "text-slate-400 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        <SubIcon className="w-4 h-4 shrink-0" />
+                        <span>{name}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </li>
+
+          {/* Testimonials Dropdown */}
+          <li>
+            <button
+              type="button"
+              onClick={() => setTestimonialMenuOpen((prev) => !prev)}
+              aria-expanded={testimonialMenuOpen}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                isTestimonialSection
+                  ? "bg-white/10 text-white font-semibold"
+                  : "text-slate-300 hover:bg-amber-500/10 hover:text-white"
+              }`}
+            >
+              <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-white/5">
+                <Star className="w-4 h-4 text-amber-400" />
+              </span>
+              <span className="truncate flex-1 text-left">Testimonials</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                  testimonialMenuOpen ? "rotate-180 text-white" : ""
+                }`}
+              />
+            </button>
+
+            {testimonialMenuOpen && (
+              <ul className="mt-1.5 ml-5 pl-3 border-l border-white/10 space-y-1">
+                {testimonialSubItems.map(({ name, path, icon: SubIcon }) => {
+                  const active =
+                    location.pathname === path ||
+                    (path === "/testimonials/manage" &&
+                      location.pathname === "/testimonials");
+                  return (
+                    <li key={path}>
+                      <Link
+                        to={path}
+                        onClick={closeOnMobile}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all ${
+                          active
+                            ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-md shadow-orange-500/20"
+                            : "text-slate-400 hover:bg-white/5 hover:text-white"
+                        }`}
+                      >
+                        <SubIcon className="w-4 h-4 shrink-0" />
+                        <span>{name}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </li>
+
+          {/* Enquiries */}
+          <li>
+            <Link
+              to="/enquiries"
+              onClick={closeOnMobile}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                location.pathname === "/enquiries"
+                  ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold shadow-lg shadow-orange-500/25"
+                  : "text-slate-300 hover:bg-orange-500/10 hover:text-white"
+              }`}
+            >
+              <span
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  location.pathname === "/enquiries"
+                    ? "bg-white/20 text-white"
+                    : "bg-white/5"
+                }`}
+              >
+                <MessageSquare
+                  className={`w-4 h-4 ${
+                    location.pathname === "/enquiries"
+                      ? "text-white"
+                      : "text-orange-400"
+                  }`}
+                />
+              </span>
+              <span className="truncate">Enquiries</span>
+            </Link>
+          </li>
+        </ul>
+      </nav>
+
+      {/* Bottom Sign Out */}
+      <div className="p-3 border-t border-white/10 shrink-0">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 hover:text-rose-200 transition-colors"
+        >
+          <LogOut className="w-4 h-4 shrink-0" />
+          <span>Sign Out</span>
+        </button>
       </div>
-
-      {/* Custom Styles - Hidden Scrollbar */}
-      <style jsx>{`
-        /* Hide scrollbar for Chrome, Safari and Opera */
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-          width: 0;
-          height: 0;
-        }
-        
-        /* Hide scrollbar for IE, Edge and Firefox */
-        .scrollbar-hide {
-          -ms-overflow-style: none;  /* IE and Edge */
-          scrollbar-width: none;  /* Firefox */
-        }
-
-        .menu-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px 12px;
-          border-radius: 10px;
-          transition: all 0.2s ease;
-          width: 100%;
-          text-decoration: none;
-          color: #cbd5e1;
-          font-size: 14px;
-          font-weight: 500;
-        }
-
-        .menu-item:hover {
-          background: rgba(255, 255, 255, 0.05);
-          color: #ffffff;
-        }
-
-        .menu-item-active {
-          background: rgba(59, 130, 246, 0.15);
-          color: #60a5fa;
-        }
-
-        .menu-item-inactive {
-          color: #94a3b8;
-        }
-
-        .menu-item-icon-size {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 24px;
-          height: 24px;
-          flex-shrink: 0;
-        }
-
-        .menu-item-text {
-          font-size: 14px;
-          font-weight: 500;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .menu-dropdown-item {
-          display: block;
-          padding: 6px 12px;
-          border-radius: 6px;
-          font-size: 13px;
-          color: #94a3b8;
-          text-decoration: none;
-          transition: all 0.2s ease;
-        }
-
-        .menu-dropdown-item:hover {
-          background: rgba(255, 255, 255, 0.05);
-          color: #e2e8f0;
-        }
-
-        .menu-dropdown-item-active {
-          color: #60a5fa;
-          background: rgba(59, 130, 246, 0.1);
-        }
-
-        .menu-dropdown-item-inactive {
-          color: #94a3b8;
-        }
-      `}</style>
     </aside>
   );
-};
-
-export default AppSidebar;
+}

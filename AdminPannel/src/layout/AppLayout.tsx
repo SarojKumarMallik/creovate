@@ -1,46 +1,23 @@
-import { SidebarProvider, useSidebar } from "../context/SidebarContext";
-import { Outlet } from "react-router";
+import { Outlet } from "react-router-dom";
+import { SidebarProvider } from "../context/SidebarContext";
 import AppHeader from "./AppHeader";
-import Backdrop from "./Backdrop";
 import AppSidebar from "./AppSidebar";
+import Backdrop from "./Backdrop";
 
-const LayoutContent: React.FC = () => {
-  const { isExpanded, isHovered, isMobileOpen } = useSidebar();
-
-  return (
-    <div className="h-screen flex overflow-hidden">
-      {/* Sidebar */}
-      <div className="flex-shrink-0">
-        <AppSidebar />
-        <Backdrop />
-      </div>
-
-      {/* Main Area */}
-      <div
-        className={`flex flex-col flex-1 transition-all duration-300 ease-in-out
-        ${isExpanded || isHovered ? "lg:ml-[290px]" : "lg:ml-[90px]"}
-        ${isMobileOpen ? "ml-0" : ""}`}
-      >
-        {/* Fixed Header */}
-        <AppHeader />
-
-        {/* Scrollable Content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50">
-          <div className="p-4 md:p-6">
-            <Outlet />
-          </div>
-        </main>
-      </div>
-    </div>
-  );
-};
-
-const AppLayout: React.FC = () => {
+export default function AppLayout() {
   return (
     <SidebarProvider>
-      <LayoutContent />
+      <div className="min-h-screen flex bg-slate-50">
+        <AppSidebar />
+        <Backdrop />
+
+        <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
+          <AppHeader />
+          <main className="flex-1 p-4 sm:p-6">
+            <Outlet />
+          </main>
+        </div>
+      </div>
     </SidebarProvider>
   );
-};
-
-export default AppLayout;
+}

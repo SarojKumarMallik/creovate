@@ -16,10 +16,11 @@ import {
   EyeOff,
   Loader2
 } from "lucide-react";
-import axios from "axios";
+import API from "../../api/api";
 
 // Types
 interface CategoryFormData {
+  _id?: string;
   id?: string;
   name: string;
   slug: string;
@@ -71,7 +72,7 @@ const Createcategory: React.FC = () => {
   const fetchCategories = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(`${API_URL}/categories`, {
+      const response = await API.get('/categories', {
         params: {
           search: searchTerm || undefined,
           status: filterStatus !== 'all' ? filterStatus : undefined,
@@ -137,7 +138,7 @@ const Createcategory: React.FC = () => {
 
   const handleEdit = (category: CategoryFormData) => {
     setFormData(category);
-    setEditingId(category.id || null);
+    setEditingId(category._id || category.id || null);
     setIsEditing(true);
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -151,7 +152,7 @@ const Createcategory: React.FC = () => {
   const confirmDelete = async () => {
     if (deleteId !== null) {
       try {
-        const response = await axios.delete(`${API_URL}/categories/${deleteId}`);
+        const response = await API.delete(`/categories/${deleteId}`);
         if (response.data.success) {
           alert('Category deleted successfully!');
           fetchCategories();
@@ -186,13 +187,13 @@ const Createcategory: React.FC = () => {
       
       if (isEditing && editingId) {
         // Update existing category
-        response = await axios.put(`${API_URL}/categories/${editingId}`, payload);
+        response = await API.put(`/categories/${editingId}`, payload);
         if (response.data.success) {
           alert('Category updated successfully!');
         }
       } else {
         // Create new category
-        response = await axios.post(`${API_URL}/categories`, payload);
+        response = await API.post('/categories', payload);
         if (response.data.success) {
           alert('Category created successfully!');
         }
@@ -358,7 +359,7 @@ const Createcategory: React.FC = () => {
                                 <Edit size={18} />
                               </button>
                               <button
-                                onClick={() => handleDelete(category.id!)}
+                                onClick={() => handleDelete((category._id || category.id)!)}
                                 className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
                                 title="Delete"
                               >

@@ -52,25 +52,25 @@ const Abouthero = () => {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           
           {/* Left Column - Text Content */}
-          <div className="space-y-6 md:space-y-8">
+          <div className="space-y-5 md:space-y-6">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-white-50 rounded-full px-4 py-2 ">
-              
-              <span className="text-orange-700 text-sm font-semibold">Welcome to Creovate Technologies</span>
+            <div className="inline-flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-full px-3.5 py-1.5">
+              <span className="text-orange-600 text-xs font-bold uppercase tracking-wider">Welcome to Creovate Technologies</span>
             </div>
 
             {/* Main Heading */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-              <span className="text-orange-500">About Creovate</span>
-              <span className="block text-gray-800">Technologies</span>
-              <span className="block text-sm text-gray-500 mt-2 font-normal">Leading Website Development, AI Chatbot & Digital Solutions Company in Bhubaneswar</span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
+              <span className="text-orange-500">About Creovate</span>{" "}
+              <span className="text-gray-900">Technologies</span>
+              <span className="block text-sm text-gray-500 mt-2 font-medium">Leading Website Development, AI Chatbot &amp; Digital Solutions Company in Bhubaneswar</span>
             </h1>
 
             {/* Description */}
-            <p className="text-base md:text-lg text-gray-600 leading-relaxed max-w-lg">
+            <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl">
               Creovate Technologies is a leading website development and digital solutions company based in Bhubaneswar, Odisha. We help startups, small businesses, and enterprises build a strong digital presence through custom website development, mobile app development, AI chatbot integration, business automation, SEO services, digital marketing, and software development solutions.
-
-Our mission is to deliver innovative, scalable, and result-driven technology solutions that help businesses improve efficiency, attract customers, and achieve sustainable growth in the digital world.
+            </p>
+            <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl">
+              Our mission is to deliver innovative, scalable, and result-driven technology solutions that help businesses improve efficiency, attract customers, and achieve sustainable growth in the digital world.
             </p>
             
          
@@ -164,10 +164,10 @@ Our mission is to deliver innovative, scalable, and result-driven technology sol
                     <currentTab.icon className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">
+                    <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-1.5">
                       {currentTab.title}
                     </h3>
-                    <p className="text-gray-700 leading-relaxed text-sm md:text-base">
+                    <p className="text-gray-700 leading-relaxed text-sm">
                       {currentTab.content}
                     </p>
                     <div className="mt-3 pt-3 border-t border-gray-200">

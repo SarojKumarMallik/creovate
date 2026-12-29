@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { FaBars, FaTimes } from "react-icons/fa";
 import TopBar from "./TopBar";
 
@@ -8,7 +9,8 @@ export default function Navbar() {
   const menuItems = [
     { name: "Home", link: "/" },
     { name: "About Us", link: "/about" },
-    { name: "Services", link: "/service" },
+    { name: "Services", link: "/services" },
+    { name: "Projects", link: "/projects" },
     { name: "Career", link: "/career" },
     { name: "Blog", link: "/blogs" },
     { name: "Contact Us", link: "/contact" },
@@ -22,86 +24,93 @@ export default function Navbar() {
       </div>
 
       {/* Main Navbar */}
-      <div className="bg-white px-4 md:px-10 flex items-center justify-between h-20">
+      <div className="bg-white px-4 md:px-6 lg:px-10 flex items-center justify-between h-[58px] sm:h-[62px]">
         {/* Logo */}
-        <a href="/" className="flex items-center">
+        <Link to="/" className="flex items-center shrink-0">
           <img
             src="/assets/images/creovate_new.png"
-            alt="Logo"
-            className="h-[70px] w-auto"
+            alt="Creovate Technologies"
+            className="h-[40px] sm:h-[44px] md:h-[46px] w-auto object-contain select-none"
           />
-        </a>
+        </Link>
 
         {/* Desktop Menu */}
-        <ul className="hidden md:flex space-x-10 text-base font-semibold text-gray-700">
-          {menuItems.map((item, i) => (
-            <li key={i}>
-              <a
-                href={item.link}
-                className="hover:text-orange-500 transition text-lg"
-              >
-                {item.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Primary Navigation" className="hidden md:flex">
+          <ul className="flex md:space-x-4 lg:space-x-8 md:text-[13px] lg:text-[15px] font-semibold text-gray-700 whitespace-nowrap">
+            {menuItems.map((item) => (
+              <li key={item.link}>
+                <Link
+                  to={item.link}
+                  className="hover:text-orange-500 transition duration-150 py-1"
+                >
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* Get Free Demo Button (Desktop) */}
-        <a
-          href="/demo"
-          className="hidden md:inline-block px-6 py-3 text-lg font-bold text-white rounded-full bg-gradient-to-r from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 hover:from-orange-600 hover:to-orange-700"
+        <Link
+          to="/contact"
+          className="hidden md:inline-block px-3.5 lg:px-4 py-1.5 text-xs lg:text-sm font-bold text-white rounded-full bg-gradient-to-r from-orange-500 to-orange-600 shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 whitespace-nowrap shrink-0"
         >
           Get Free Demo
-        </a>
+        </Link>
 
         {/* Mobile Menu Toggle */}
         <button
-          className="md:hidden text-gray-700"
+          className="md:hidden text-gray-700 p-1"
           onClick={() => setIsOpen(!isOpen)}
+          aria-label="Toggle Navigation Menu"
         >
-          {isOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
+          {isOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
         </button>
       </div>
 
       {/* Mobile Sidebar Menu */}
       <div
-        className={`fixed top-0 left-0 h-full w-3/4 bg-white shadow-lg transform transition-transform duration-300 z-40 ${
+        className={`fixed top-0 left-0 h-full w-3/4 max-w-xs bg-white shadow-lg transform transition-transform duration-300 z-40 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex justify-between items-center p-4 border-b">
+        <div className="flex justify-between items-center p-4 border-b gap-3">
           <img
             src="/assets/images/creovate_new.png"
-            alt="Logo"
-            className="h-[70px] w-auto"
+            alt="Creovate Technologies"
+            className="max-w-[160px] w-auto h-10 object-contain"
           />
-          <button onClick={() => setIsOpen(false)} className="text-gray-700">
-            <FaTimes size={24} />
+          <button
+            onClick={() => setIsOpen(false)}
+            className="text-gray-700 shrink-0 p-1"
+            aria-label="Close Navigation Menu"
+          >
+            <FaTimes size={22} />
           </button>
         </div>
 
-        <ul className="flex flex-col space-y-6 px-6 py-6 text-gray-700 text-base font-medium">
-          {menuItems.map((item, i) => (
-            <li key={i}>
-              <a
-                href={item.link}
+        <ul className="flex flex-col space-y-5 px-6 py-6 text-gray-700 text-base font-medium">
+          {menuItems.map((item) => (
+            <li key={item.link}>
+              <Link
+                to={item.link}
                 className="hover:text-orange-500 transition text-lg"
                 onClick={() => setIsOpen(false)}
               >
                 {item.name}
-              </a>
+              </Link>
             </li>
           ))}
 
           {/* Mobile Button */}
           <li>
-            <a
-              href="/demo"
-              className="block text-center px-6 py-3 text-lg font-bold text-white rounded-full bg-gradient-to-r from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 hover:scale-105 hover:from-orange-600 hover:to-orange-700"
+            <Link
+              to="/contact"
+              className="block text-center px-6 py-3 text-base font-bold text-white rounded-full bg-gradient-to-r from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition-all duration-300 hover:from-orange-600 hover:to-orange-700"
               onClick={() => setIsOpen(false)}
             >
               Get Free Demo
-            </a>
+            </Link>
           </li>
         </ul>
       </div>

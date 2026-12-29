@@ -107,15 +107,15 @@ const Aboutcorevalues = () => {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Section */}
-        <div className="text-center mb-12 md:mb-16">
-          <div className="inline-flex items-center gap-2 bg-orange-500 rounded-full px-4 py-2 border border-orange-500 mb-4">
-            <Rocket className="w-4 h-4 text-white" />
-            <span className="text-white text-sm font-semibold">PURPOSE & DIRECTION</span>
+        <div className="text-center mb-10 md:mb-12">
+          <div className="inline-flex items-center gap-2 bg-orange-100 rounded-full px-4 py-1.5 border border-orange-200 mb-3">
+            <Rocket className="w-3.5 h-3.5 text-orange-600" />
+            <span className="text-orange-600 text-xs font-bold uppercase tracking-wider">PURPOSE &amp; DIRECTION</span>
           </div>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Our Guiding <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">Principles</span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3">
+            Our Guiding <span className="text-orange-500">Principles</span>
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto text-sm md:text-base">
+          <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
             These core values define who we are, what we stand for, and how we deliver exceptional value to our clients.
           </p>
         </div>
@@ -142,9 +142,9 @@ const Aboutcorevalues = () => {
                   <div className="relative bg-white rounded-3xl m-[2px] p-7 transition-all duration-500">
                     
                     {/* Icon Section */}
-                    <div className="relative mb-6">
-                      <div className={`w-20 h-20 bg-gradient-to-br ${value.gradient} rounded-2xl flex items-center justify-center shadow-xl transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500`}>
-                        <value.icon className="w-10 h-10 text-white" />
+                    <div className="relative mb-5">
+                      <div className={`w-14 h-14 bg-gradient-to-br ${value.gradient} rounded-2xl flex items-center justify-center shadow-lg transform group-hover:scale-105 group-hover:rotate-3 transition-all duration-300`}>
+                        <value.icon className="w-7 h-7 text-white" />
                       </div>
                       
                       {/* Glowing Effect */}
@@ -154,13 +154,13 @@ const Aboutcorevalues = () => {
                       <div className="absolute -top-2 -right-2">
                         <div className="relative">
                           <div className="absolute inset-0 bg-orange-400 rounded-full blur-md animate-pulse"></div>
-                          <Award className="w-6 h-6 text-orange-500 fill-orange-400 relative" />
+                          <Award className="w-5 h-5 text-orange-500 fill-orange-400 relative" />
                         </div>
                       </div>
                     </div>
 
-                    {/* Title with Gradient Hover */}
-                    <h3 className={`text-2xl font-bold mb-4 transition-all duration-300 group-hover:bg-gradient-to-r group-hover:${value.gradient} group-hover:bg-clip-text group-hover:text-transparent text-gray-800`}>
+                    {/* Title */}
+                    <h3 className="text-base sm:text-lg font-bold mb-2.5 transition-colors duration-300 group-hover:text-orange-600 text-gray-900">
                       {value.title}
                     </h3>
 

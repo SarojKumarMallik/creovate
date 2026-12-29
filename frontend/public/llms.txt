@@ -1,72 +1,47 @@
 # Creovate Technologies
 
-Creovate Technologies is a leading Web Development and Software Development company specializing in modern, scalable, and high-performance digital solutions for businesses worldwide.
+Creovate Technologies is a website development, custom software, and digital solutions company headquartered in Bhubaneswar, Odisha, India. We help startups, small businesses, and enterprises build scalable digital platforms and automate customer workflows.
 
-## Primary Service
+## Primary Contact & Entity Details
+- Organization Name: Creovate Technologies
+- Website: https://creovatetechnologies.in/
+- Email: creovatetechnologies@gmail.com
+- Phone / WhatsApp: +91 9827373867
+- Location: Nexus Esplanade, Bhubaneswar, Odisha, India
+- Languages: English, Hindi, Odia
+- Official Social Profiles:
+  - Facebook: https://www.facebook.com/profile.php?id=61578990689435
+  - Instagram: https://instagram.com/creovatetechnologies
+  - LinkedIn: https://www.linkedin.com/in/creovate-technologies-022201378/
 
-### Web Development
+## Core Pages
+- Home: https://creovatetechnologies.in/
+- About Us: https://creovatetechnologies.in/about
+- Services: https://creovatetechnologies.in/services
+- Projects: https://creovatetechnologies.in/projects
+- Blog: https://creovatetechnologies.in/blogs
+- Careers: https://creovatetechnologies.in/career
+- Contact: https://creovatetechnologies.in/contact
 
-Creovate Technologies specializes in custom website development, business websites, corporate websites, eCommerce platforms, web applications, MERN stack development, responsive website design, and SEO-friendly web solutions.
+## Services Offered
+- Web Development (React.js, Next.js, Node.js, Express.js, MongoDB): https://creovatetechnologies.in/services/web-development
+- Mobile App Development (Android, iOS, Flutter, React Native): https://creovatetechnologies.in/services/mobile-app-development
+- UI/UX Design (Figma, Prototyping, Design Systems): https://creovatetechnologies.in/services/ui-ux-design
+- AI Chatbot Integration (Customer support, WhatsApp, lead capture): https://creovatetechnologies.in/services/ai-chatbot-integration
+- Business Automation (Workflows, CRM/ERP integrations): https://creovatetechnologies.in/services/business-automation
+- Custom Software Development: https://creovatetechnologies.in/services/custom-software-development
+- SEO Services (Technical SEO, On-Page SEO, Local SEO): https://creovatetechnologies.in/services/seo-services
+- Digital Marketing (Google Ads, Meta Ads, Lead Generation): https://creovatetechnologies.in/services/digital-marketing
 
-Service Page:
-https://creovatetechnologies.in/service/web-development
+## Published Project Case Studies
+- Pioneer Realty (Real Estate Website): https://creovatetechnologies.in/projects/pioneer-realty-website
+  - Built with React, Next.js, Tailwind CSS, and MongoDB for home buyers and investors ("Dream, Invest, Grow"). Live: https://www.pionerrealty.in/
+- Freedom Constructions (Business & Solar Website): https://creovatetechnologies.in/projects/freedom-constructions-website
+  - MERN stack responsive website with project galleries and WhatsApp/call/email enquiries. Live: https://freedomconstructions.in
+- Advenza Tours & Travel (Taxi & Tour Website): https://creovatetechnologies.in/projects/advenza-tours-travel-website
+  - Built with PHP, Bootstrap, and MySQL for taxi booking and Odisha tour packages. Live: https://advenzatourstravel.com/
+- Freedom Odisha (NGO Website): https://creovatetechnologies.in/projects/freedom-odisha-ngo-website
+  - Grassroots Bhadrak NGO website highlighting 200 Self Help Groups, rural livelihoods, and traditional crafts. Live: https://freedomodisha.org
 
-## Other Services
-
-* Mobile App Development
-* UI/UX Design
-* AI Chatbot Development
-* Business Automation
-* SEO Services
-* Digital Marketing
-* Custom Software Development
-
-## Important Pages
-
-https://creovatetechnologies.in/
-
-https://creovatetechnologies.in/about
-
-https://creovatetechnologies.in/service
-
-https://creovatetechnologies.in/service/web-development
-
-https://creovatetechnologies.in/contact
-
-https://creovatetechnologies.in/blogs
-
-https://creovatetechnologies.in/career
-
-## Company Information
-
-Company Name: Creovate Technologies
-
-Website: https://creovatetechnologies.in
-
-Email: [creovatetechnologies@gmail.com](mailto:creovatetechnologies@gmail.com)
-
-Location: Bhubaneswar, Odisha, India
-
-## Core Expertise
-
-* Website Development
-* MERN Stack Development
-* Business Website Development
-* Custom Web Applications
-* Responsive Website Design
-* eCommerce Development
-* Mobile App Development
-* AI Automation Solutions
-* SEO & Digital Marketing
-
-## Keywords
-
-Web Development Company
-Website Development Services
-Custom Website Development
-MERN Stack Development
-Business Website Development
-Responsive Website Design
-Web Application Development
-Software Development Company
-Digital Transformation Solutions
+## Supplementary Note
+This file is a supplementary machine-readable overview for AI assistants. Canonical crawling and indexing directives are governed by robots.txt and sitemap.xml.

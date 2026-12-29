@@ -91,20 +91,11 @@ const Allblog = () => {
     fetchBlogs();
   }, [currentPage, searchTerm]);
 
-  // Filter blogs by category (client-side filtering)
-  const filteredBlogs = filterCategory === 'all' 
-    ? blogs 
-    : blogs.filter(blog => blog.category === filterCategory);
-
-  // Reset to page 1 when filter changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filterCategory]);
-
-  // Get current page items after filtering
-  const startIndex = (currentPage - 1) * blogsPerPage;
-  const currentBlogs = filteredBlogs.slice(startIndex, startIndex + blogsPerPage);
-  const totalFilteredPages = Math.ceil(filteredBlogs.length / blogsPerPage);
+  // Use server-paginated results directly
+  const currentBlogs = filterCategory === "all"
+    ? blogs
+    : blogs.filter((blog) => blog.category === filterCategory);
+  const totalFilteredPages = totalPages;
 
   // Handle page change
   const handlePageChange = (page) => {

@@ -481,40 +481,37 @@ const Singleblog = () => {
             <div className="lg:col-span-2">
               {/* Blog Post Card */}
               <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300">
-                {/* Featured Image */}
-                <div className="relative h-[400px] lg:h-[450px] overflow-hidden">
+                {/* Featured Image (Full uncropped display) */}
+                <div className="relative w-full bg-slate-100 overflow-hidden">
                   {imageUrl ? (
                     <img
                       src={imageUrl}
                       alt={blog.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-auto max-h-[600px] object-contain block mx-auto"
                       onError={(e) => {
-                        e.target.src = 'https://via.placeholder.com/1200x450?text=Blog+Image';
+                        e.target.src = 'https://via.placeholder.com/1200x630?text=Blog+Image';
                       }}
                     />
                   ) : (
-                    <div className="w-full h-full bg-[#2563EB] flex items-center justify-center">
+                    <div className="w-full h-64 sm:h-80 bg-[#2563EB] flex items-center justify-center">
                       <span className="text-white text-6xl font-bold">{blog.title?.charAt(0)}</span>
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></div>
-                  
+
                   {/* Category Badge */}
-                  <div className="absolute bottom-6 left-6">
-                    <span className="inline-block px-4 py-2 rounded-full bg-[#2563EB] text-white text-sm font-semibold shadow-lg">
+                  <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4">
+                    <span className="inline-block px-3.5 py-1.5 rounded-full bg-[#2563EB] text-white text-xs sm:text-sm font-semibold shadow-lg">
                       {blog.category || 'Uncategorized'}
                     </span>
                   </div>
 
                   {/* View Count */}
-                  <div className="absolute top-6 right-6 flex flex-col gap-2">
-                    <div className="bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 text-white text-xs">
+                  <div className="absolute top-3 right-3 sm:top-4 sm:right-4">
+                    <div className="bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1.5 text-white text-xs">
                       <Eye size={14} />
                       {blog.views || 0} views
                     </div>
                   </div>
-
-                  
                 </div>
 
                 {/* Content */}

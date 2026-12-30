@@ -1,4 +1,4 @@
-// src/components/AutoSlideTestimonial.jsx
+// src/components/Home/Testimonial.jsx
 "use client";
 
 import { useState, useEffect } from "react";
@@ -6,121 +6,98 @@ import { motion, AnimatePresence } from "framer-motion";
 import male from "../../assets/male.png";
 import female from "../../assets/female.png";
 
-const API_URL = import.meta.env.VITE_API_URL || "/api";
-
-const defaultTestimonials = [
-  {
-    name: "Amit Pattnaik",
-    role: "Director, Bhubaneswar Travels",
-    message:
-      "Creovate Technologies completely redesigned our website and improved the overall user experience. We started receiving more inquiries within weeks of launch. The team was professional and easy to work with throughout the project.",
-    avatar: male,
-  },
-  {
-    name: "Priyanka Das",
-    role: "Founder, Odisha Craft Hub",
-    message:
-      "We wanted a modern eCommerce platform for our handicraft business and Creovate delivered exactly what we envisioned. Their attention to detail and support after launch was impressive.",
-    avatar: female,
-  },
-  {
-    name: "Sanjay Mohanty",
-    role: "Managing Partner, SM Associates",
-    message:
-      "The team developed our business website and optimized it for search engines. The website looks professional, loads fast, and has helped us generate quality leads consistently.",
-    avatar: male,
-  },
-  {
-    name: "Rashmi Sahoo",
-    role: "Owner, Urban Boutique",
-    message:
-      "From design to deployment, everything was handled smoothly. The mobile-friendly website and SEO improvements have significantly increased our online visibility.",
-    avatar: female,
-  },
-  {
-    name: "Debasis Nayak",
-    role: "CEO, Nexa Solutions",
-    message:
-      "Creovate Technologies built a custom web application for our business operations. Their technical expertise, communication, and timely delivery exceeded our expectations.",
-    avatar: male,
-  },
-  {
-    name: "Sasmita Behera",
-    role: "Marketing Head, GreenLeaf Healthcare",
-    message:
-      "The AI chatbot integration and website optimization provided by Creovate have improved customer engagement and reduced response time. We are extremely satisfied with the results.",
-    avatar: female,
-  },
-];
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
 export default function AutoSlideTestimonial() {
-  const [testimonials, setTestimonials] = useState(defaultTestimonials);
+  const [testimonials, setTestimonials] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [itemsPerSlide, setItemsPerSlide] = useState(2);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
-    fetch(`${API_URL}/testimonials?status=active`)
+
+    fetch(`${API_URL}/testimonials?status=active`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((result) => {
-        if (!active || !result?.success || !Array.isArray(result.data) || result.data.length === 0) {
-          return;
+        if (!active) return;
+        if (result?.success && Array.isArray(result.data)) {
+          setTestimonials(
+            result.data.map((item, idx) => ({
+              id: item._id || `${item.name}-${idx}`,
+              name: item.name,
+              role: [item.role, item.company].filter(Boolean).join(", "),
+              message: item.message,
+              avatar: idx % 2 === 0 ? male : female,
+            }))
+          );
+          setCurrent(0);
+        } else {
+          setTestimonials([]);
         }
-        setTestimonials(
-          result.data.map((item, idx) => ({
-            name: item.name,
-            role: [item.role, item.company].filter(Boolean).join(", ") || "Client",
-            message: item.message,
-            avatar: idx % 2 === 0 ? male : female,
-          }))
-        );
       })
-      .catch(() => {
-        // Keep default fallback testimonials silently
+      .catch((err) => {
+        if (err?.name === "AbortError" || !active) return;
+        setTestimonials([]);
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
       });
+
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
 
-  const [current, setCurrent] = useState(0);
-  const [itemsPerSlide, setItemsPerSlide] = useState(2);
   const length = testimonials.length;
+  const effectiveItemsPerSlide = Math.min(itemsPerSlide, Math.max(length, 1));
+  const totalSlides = Math.ceil(length / effectiveItemsPerSlide);
 
   // Update items per slide based on screen size
   useEffect(() => {
     const updateItemsPerSlide = () => {
-      if (window.innerWidth < 640) {
-        setItemsPerSlide(1);
-      } else {
-        setItemsPerSlide(2);
-      }
+      setItemsPerSlide(window.innerWidth < 640 ? 1 : 2);
     };
 
     updateItemsPerSlide();
-    window.addEventListener('resize', updateItemsPerSlide);
-    return () => window.removeEventListener('resize', updateItemsPerSlide);
+    window.addEventListener("resize", updateItemsPerSlide);
+    return () => window.removeEventListener("resize", updateItemsPerSlide);
   }, []);
 
-  // Auto-slide effect
+  // Keep slide index within bounds when viewport or data changes
   useEffect(() => {
-    const totalSlides = Math.ceil(length / itemsPerSlide);
+    if (totalSlides > 0 && current >= totalSlides) {
+      setCurrent(0);
+    }
+  }, [current, totalSlides]);
+
+  // Auto-slide only when there is more than 1 slide
+  useEffect(() => {
+    if (totalSlides <= 1) return undefined;
     const interval = setInterval(() => {
       setCurrent((prev) => (prev + 1) % totalSlides);
     }, 4000);
     return () => clearInterval(interval);
-  }, [length, itemsPerSlide]);
+  }, [totalSlides]);
 
-  // Get current slide items
-  const getCurrentItems = () => {
-    const startIndex = current * itemsPerSlide;
-    const endIndex = startIndex + itemsPerSlide;
-    return testimonials.slice(startIndex, endIndex);
-  };
+  // Hide section until real testimonials are loaded and available
+  if (!loaded || length === 0) {
+    return null;
+  }
 
-  const totalSlides = Math.ceil(length / itemsPerSlide);
+  const startIndex = current * effectiveItemsPerSlide;
+  const currentItems = testimonials.slice(
+    startIndex,
+    startIndex + effectiveItemsPerSlide
+  );
 
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-8 bg-gradient-to-br from-purple-50 to-pink-50 overflow-x-hidden overflow-y-visible min-w-0">
-      <div className="max-w-7xl mx-auto text-center mb-8 sm:mb-10 md:mb-12 min-w-0">
+      <div className="max-w-7xl mx-auto text-center mb-10 sm:mb-12 md:mb-14 min-w-0">
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight break-words">
           What Our <span className="text-orange-500">Clients Say</span>
         </h2>
@@ -138,11 +115,15 @@ export default function AutoSlideTestimonial() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.6 }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 min-w-0"
+            className={`grid gap-8 sm:gap-6 min-w-0 ${
+              currentItems.length === 1
+                ? "grid-cols-1 max-w-2xl mx-auto"
+                : "grid-cols-1 sm:grid-cols-2"
+            }`}
           >
-            {getCurrentItems().map((testimonial, idx) => (
+            {currentItems.map((testimonial) => (
               <div
-                key={idx}
+                key={testimonial.id}
                 className="relative bg-white/30 backdrop-blur-md border border-purple-200 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl min-w-0"
               >
                 {/* Quote background */}
@@ -163,7 +144,7 @@ export default function AutoSlideTestimonial() {
 
                 {/* Message */}
                 <p className="text-gray-800 italic mt-8 sm:mt-10 md:mt-12 text-center text-sm sm:text-base break-words">
-                  "{testimonial.message}"
+                  &ldquo;{testimonial.message}&rdquo;
                 </p>
 
                 {/* Name and role */}
@@ -171,6 +152,11 @@ export default function AutoSlideTestimonial() {
                   <h3 className="text-base sm:text-lg font-semibold text-gray-900 break-words">
                     {testimonial.name}
                   </h3>
+                  {testimonial.role && (
+                    <p className="text-xs sm:text-sm text-purple-700 mt-0.5 break-words">
+                      {testimonial.role}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
@@ -178,17 +164,23 @@ export default function AutoSlideTestimonial() {
         </AnimatePresence>
 
         {/* Dots */}
-        <div className="flex justify-center mt-4 sm:mt-6 gap-1.5 sm:gap-2 flex-wrap">
-          {Array.from({ length: totalSlides }).map((_, idx) => (
-            <span
-              key={idx}
-              className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full cursor-pointer transition-all duration-300 ${
-                idx === current ? "bg-purple-600 w-6 sm:w-8" : "bg-purple-200"
-              }`}
-              onClick={() => setCurrent(idx)}
-            />
-          ))}
-        </div>
+        {totalSlides > 1 && (
+          <div className="flex justify-center mt-6 sm:mt-8 gap-1.5 sm:gap-2 flex-wrap">
+            {Array.from({ length: totalSlides }).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Go to testimonial slide ${idx + 1}`}
+                className={`h-2.5 sm:h-3 rounded-full cursor-pointer transition-all duration-300 ${
+                  idx === current
+                    ? "bg-purple-600 w-6 sm:w-8"
+                    : "bg-purple-200 w-2.5 sm:w-3"
+                }`}
+                onClick={() => setCurrent(idx)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -147,6 +147,51 @@ export const updateTestimonial = async (req, res) => {
   }
 };
 
+// @desc    Toggle testimonial active/inactive status
+// @route   PATCH /api/testimonials/:id/status
+// @access  Protected (Admin)
+export const toggleTestimonialStatus = async (req, res) => {
+  try {
+    if (!isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid testimonial ID.",
+      });
+    }
+
+    const nextStatus =
+      req.body.status === "inactive" ? "inactive" : "active";
+
+    const updated = await Testimonial.findByIdAndUpdate(
+      req.params.id,
+      { status: nextStatus },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "Testimonial not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message:
+        nextStatus === "active"
+          ? "Testimonial is now active on the website."
+          : "Testimonial is now inactive (hidden from website).",
+      data: updated,
+    });
+  } catch (error) {
+    console.error("Error toggling testimonial status:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update testimonial status.",
+    });
+  }
+};
+
 // @desc    Delete testimonial
 // @route   DELETE /api/testimonials/:id
 // @access  Protected (Admin)

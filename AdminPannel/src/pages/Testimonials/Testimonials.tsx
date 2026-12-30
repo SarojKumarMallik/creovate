@@ -46,6 +46,7 @@ export default function Testimonials({ mode = "manage" }: TestimonialsProps) {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     type: "success" | "error";
     text: string;
@@ -132,6 +133,55 @@ export default function Testimonials({ mode = "manage" }: TestimonialsProps) {
   const handleEdit = (item: TestimonialItem) => {
     if (!item._id) return;
     navigate(`/testimonials/edit/${item._id}`);
+  };
+
+  const handleToggleStatus = async (item: TestimonialItem) => {
+    if (!item._id || togglingId === item._id) return;
+    const prevStatus = item.status;
+    const nextStatus: "active" | "inactive" =
+      prevStatus === "active" ? "inactive" : "active";
+
+    setNotice(null);
+    setTogglingId(item._id);
+    setItems((prev) =>
+      prev.map((row) =>
+        row._id === item._id ? { ...row, status: nextStatus } : row
+      )
+    );
+
+    try {
+      const { data } = await API.patch(`/testimonials/${item._id}/status`, {
+        status: nextStatus,
+      });
+      setNotice({
+        type: "success",
+        text:
+          data?.message ||
+          (nextStatus === "active"
+            ? `"${item.name}" is now active on the website.`
+            : `"${item.name}" is now inactive (hidden from website).`),
+      });
+      // If viewing a filtered tab, remove the item that no longer matches
+      if (statusFilter !== "all" && statusFilter !== nextStatus) {
+        setItems((prev) => prev.filter((row) => row._id !== item._id));
+      }
+    } catch (err: unknown) {
+      // Roll back optimistic update on failure
+      setItems((prev) =>
+        prev.map((row) =>
+          row._id === item._id ? { ...row, status: prevStatus } : row
+        )
+      );
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setNotice({
+        type: "error",
+        text:
+          axiosErr?.response?.data?.message ||
+          "Failed to update testimonial status.",
+      });
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleDelete = async (id?: string) => {
@@ -399,10 +449,16 @@ export default function Testimonials({ mode = "manage" }: TestimonialsProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {items.map((item) => (
+          {items.map((item) => {
+            const isActive = item.status === "active";
+            const isToggling = togglingId === item._id;
+
+            return (
             <article
               key={item._id}
-              className="bg-white border border-slate-200 border-t-4 border-t-amber-400 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4"
+              className={`bg-white border border-slate-200 border-t-4 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 ${
+                isActive ? "border-t-emerald-500" : "border-t-slate-300 opacity-85"
+              }`}
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -418,15 +474,38 @@ export default function Testimonials({ mode = "manage" }: TestimonialsProps) {
                       />
                     ))}
                   </div>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
-                      item.status === "active"
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                        : "bg-slate-100 text-slate-600 border border-slate-200"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
+
+                  {/* Interactive Active / Inactive Toggle */}
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[11px] font-bold uppercase tracking-wide ${
+                        isActive ? "text-emerald-700" : "text-slate-500"
+                      }`}
+                    >
+                      {isToggling ? "Saving..." : isActive ? "Active" : "Inactive"}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isActive}
+                      aria-label={`Set ${item.name} testimonial to ${
+                        isActive ? "inactive" : "active"
+                      }`}
+                      disabled={isToggling}
+                      onClick={() => handleToggleStatus(item)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-60 disabled:cursor-wait ${
+                        isActive
+                          ? "bg-emerald-500 hover:bg-emerald-600 focus:ring-emerald-400"
+                          : "bg-slate-300 hover:bg-slate-400 focus:ring-slate-300"
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                          isActive ? "translate-x-6" : "translate-x-1"
+                        }`}
+                      />
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-sm text-slate-600 leading-relaxed line-clamp-4">
@@ -436,7 +515,13 @@ export default function Testimonials({ mode = "manage" }: TestimonialsProps) {
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white text-xs font-bold flex items-center justify-center uppercase shrink-0">
+                  <div
+                    className={`w-9 h-9 rounded-full text-white text-xs font-bold flex items-center justify-center uppercase shrink-0 ${
+                      isActive
+                        ? "bg-gradient-to-br from-orange-500 to-amber-500"
+                        : "bg-slate-400"
+                    }`}
+                  >
                     {item.name.charAt(0)}
                   </div>
                   <div className="min-w-0">
@@ -470,7 +555,8 @@ export default function Testimonials({ mode = "manage" }: TestimonialsProps) {
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       ))}
     </div>

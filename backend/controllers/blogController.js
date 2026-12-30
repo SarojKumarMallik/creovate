@@ -13,6 +13,35 @@ const escapeRegex = (str = "") =>
 
 const isValidObjectId = (id = "") => /^[0-9a-fA-F]{24}$/.test(id);
 
+const parseTags = (raw) => {
+  if (!raw) return [];
+  let list = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      list = Array.isArray(parsed) ? parsed : trimmed.split(",");
+    } catch {
+      list = trimmed.split(",");
+    }
+  }
+  const seen = new Set();
+  const result = [];
+  for (const item of list) {
+    const clean = String(item || "").trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result;
+};
+
 // Safely remove files only if strictly inside backend/uploads
 const safeUnlinkUpload = (imagePath) => {
   if (!imagePath || typeof imagePath !== "string") return;
@@ -61,6 +90,7 @@ export const createBlog = async (req, res) => {
       metaKeywords,
       metaDescription,
       metaSchema,
+      tags,
       status,
     } = req.body;
 
@@ -86,6 +116,7 @@ export const createBlog = async (req, res) => {
         ? metaDescription.trim().slice(0, 160)
         : content.replace(/<[^>]*>/g, "").substring(0, 160),
       metaSchema: typeof metaSchema === "string" ? metaSchema.trim() : "",
+      tags: parseTags(tags),
       status: status === "published" ? "published" : "draft",
       image: imageUrl,
     });
@@ -259,6 +290,7 @@ export const updateBlog = async (req, res) => {
       metaKeywords,
       metaDescription,
       metaSchema,
+      tags,
       status,
     } = req.body;
 
@@ -284,6 +316,7 @@ export const updateBlog = async (req, res) => {
         metaSchema !== undefined && typeof metaSchema === "string"
           ? metaSchema.trim()
           : blog.metaSchema || "",
+      tags: tags !== undefined ? parseTags(tags) : blog.tags || [],
       status: status === "published" || status === "draft" ? status : blog.status,
     };
 
@@ -366,6 +399,98 @@ export const deleteBlog = async (req, res) => {
       success: false,
       message: "Failed to delete blog",
     });
+  }
+};
+
+// @desc    Serve server-rendered Open Graph / Twitter preview HTML for social crawlers (WhatsApp, Facebook, LinkedIn, X)
+// @route   GET /api/blogs/share/:slug
+// @access  Public
+export const getBlogSharePreview = async (req, res) => {
+  const escapeHtml = (value = "") =>
+    String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const stripHtml = (html = "") =>
+    String(html)
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const SITE_URL = (process.env.SITE_URL || "https://creovatetechnologies.in").replace(/\/+$/, "");
+  const API_BASE = (process.env.BASE_URL || "https://api.creovatetechnologies.in").replace(/\/+$/, "");
+  const DEFAULT_IMAGE = `${SITE_URL}/assets/images/creovate_new.png`;
+  const slug = String(req.params.slug || "").trim().toLowerCase();
+  const pageUrl = `${SITE_URL}/blog/${encodeURIComponent(slug)}`;
+
+  try {
+    const blog = await Blog.findOne({ slug, status: "published" });
+
+    if (!blog) {
+      return res.redirect(302, pageUrl);
+    }
+
+    const title = (blog.metaTitle || blog.title || "Creovate Technologies Blog").trim();
+    const rawDesc =
+      blog.metaDescription ||
+      stripHtml(blog.content || "").slice(0, 155) ||
+      "Read this article from Creovate Technologies.";
+    const description = rawDesc.trim();
+
+    let imageUrl = DEFAULT_IMAGE;
+    if (blog.image) {
+      if (/^https?:\/\//i.test(blog.image)) {
+        imageUrl = blog.image;
+      } else {
+        const cleanPath = blog.image.startsWith("/") ? blog.image : `/${blog.image}`;
+        imageUrl = `${API_BASE}${cleanPath}`;
+      }
+    }
+
+    const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+
+    <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Creovate Technologies" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta property="og:image" content="${escapeHtml(imageUrl)}" />
+    <meta property="og:image:secure_url" content="${escapeHtml(imageUrl)}" />
+    <meta property="og:image:alt" content="${escapeHtml(blog.title || title)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${escapeHtml(imageUrl)}" />
+    <meta name="twitter:image:alt" content="${escapeHtml(blog.title || title)}" />
+
+    <meta http-equiv="refresh" content="0;url=${escapeHtml(pageUrl)}" />
+  </head>
+  <body>
+    <p>Redirecting to <a href="${escapeHtml(pageUrl)}">${escapeHtml(title)}</a>...</p>
+  </body>
+</html>`;
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=300");
+    return res.status(200).send(html);
+  } catch (error) {
+    console.error("Error generating blog share preview:", error);
+    return res.redirect(302, pageUrl);
   }
 };
 

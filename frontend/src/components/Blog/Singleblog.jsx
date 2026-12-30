@@ -550,6 +550,24 @@ const Singleblog = () => {
                     }}
                   />
 
+                  {/* Blog Tags */}
+                  {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                    <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 mr-1">
+                        <Tag size={13} className="text-orange-500" />
+                        Tags:
+                      </span>
+                      {blog.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200/80 text-xs font-semibold"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
 
                   {/* Divider */}
                   <div className="my-8 border-t border-gray-200"></div>

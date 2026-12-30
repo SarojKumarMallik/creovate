@@ -4,6 +4,7 @@ import {
   getAllBlogs,
   getBlogById,
   getBlogBySlug,
+  getBlogSharePreview,
   updateBlog,
   deleteBlog,
   getStats,
@@ -15,6 +16,7 @@ import { requireAdminAuth } from "../middleware/auth.js";
 const router = express.Router();
 
 // Public read routes
+router.get("/share/:slug", getBlogSharePreview);
 router.get("/slug/:slug", getBlogBySlug);
 router.get("/", getAllBlogs);
 

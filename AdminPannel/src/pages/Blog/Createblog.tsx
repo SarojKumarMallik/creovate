@@ -32,6 +32,7 @@ interface BlogFormData {
   metaKeywords: string;
   metaDescription: string;
   metaSchema?: string;
+  tags: string[];
   status: "draft" | "published";
   createdAt?: string;
   image?: string;
@@ -82,8 +83,10 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
     metaKeywords: "",
     metaDescription: "",
     metaSchema: "",
+    tags: [],
     status: "draft",
   });
+  const [tagInput, setTagInput] = useState<string>("");
 
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -119,8 +122,10 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
         metaKeywords: "",
         metaDescription: "",
         metaSchema: "",
+        tags: [],
         status: "draft",
       });
+      setTagInput("");
       setImage(null);
       setImagePreview(null);
     } else if (mode === "edit" && routeBlogId) {
@@ -144,9 +149,11 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
               metaKeywords: blogData.metaKeywords || "",
               metaDescription: blogData.metaDescription || "",
               metaSchema: blogData.metaSchema || "",
+              tags: Array.isArray(blogData.tags) ? blogData.tags : [],
               status: blogData.status,
               image: blogData.image,
             });
+            setTagInput("");
             setEditingId(blogData._id);
             setIsEditing(true);
             setImage(null);
@@ -337,6 +344,26 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
     }
   };
 
+  const handleAddTag = () => {
+    const clean = tagInput.trim();
+    if (!clean) return;
+    setFormData((prev) => {
+      const exists = prev.tags.some(
+        (t) => t.toLowerCase() === clean.toLowerCase()
+      );
+      if (exists) return prev;
+      return { ...prev, tags: [...prev.tags, clean] };
+    });
+    setTagInput("");
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((t) => t !== tagToRemove),
+    }));
+  };
+
   const resetForm = () => {
     setFormData({
       title: "",
@@ -347,8 +374,10 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
       metaKeywords: "",
       metaDescription: "",
       metaSchema: "",
+      tags: [],
       status: "draft",
     });
+    setTagInput("");
     setImage(null);
     setImagePreview(null);
     setIsEditing(false);
@@ -410,6 +439,7 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
       formDataToSend.append('metaKeywords', formData.metaKeywords);
       formDataToSend.append('metaDescription', formData.metaDescription);
       formDataToSend.append('metaSchema', formData.metaSchema || '');
+      formDataToSend.append('tags', JSON.stringify(formData.tags || []));
       formDataToSend.append('status', status);
 
       if (image) {
@@ -809,6 +839,61 @@ const Createblog: React.FC<CreateblogProps> = ({ mode = "manage" }) => {
                       />
                       <p className="text-xs text-gray-500 mt-1">
                         {formData.metaTitle.length}/60 characters
+                      </p>
+                    </div>
+
+                    {/* Tags Input with Add Button */}
+                    <div className="mb-4">
+                      <label className="block text-sm font-semibold mb-2">
+                        Tags
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          value={tagInput}
+                          onChange={(e) => setTagInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleAddTag();
+                            }
+                          }}
+                          placeholder="Enter a tag (e.g. Web Development, SEO)"
+                          className="flex-1 border rounded-lg p-3 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddTag}
+                          className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-semibold shadow-sm transition shrink-0"
+                        >
+                          <Plus size={16} />
+                          Add
+                        </button>
+                      </div>
+
+                      {formData.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          {formData.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-xs font-semibold"
+                            >
+                              <Tag size={12} />
+                              {tag}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveTag(tag)}
+                                aria-label={`Remove tag ${tag}`}
+                                className="hover:text-red-600 transition-colors"
+                              >
+                                <X size={13} />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <p className="text-xs text-gray-500 mt-1.5">
+                        Type a tag and click Add (or press Enter) to attach it to this blog post.
                       </p>
                     </div>
 

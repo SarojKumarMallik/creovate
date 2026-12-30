@@ -32,6 +32,10 @@ const blogSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+  tags: {
+    type: [String],
+    default: [],
+  },
   metaDescription: {
     type: String,
     trim: true,

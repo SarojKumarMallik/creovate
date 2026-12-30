@@ -1,431 +1,256 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { motion, useAnimation, useInView } from "framer-motion";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
-  AiOutlineCloudServer,
-  AiOutlineCode,
-} from "react-icons/ai";
-import {
-  MdSupportAgent,
-} from "react-icons/md";
-import { FaBrain, FaRocket, FaShieldAlt } from "react-icons/fa";
-import { FaChartLine, FaUsers, FaCrown } from "react-icons/fa";
+  ArrowRight,
+  Brain,
+  Code2,
+  Headphones,
+  Layers,
+  Phone,
+  Rocket,
+  ShieldCheck,
+} from "lucide-react";
+
+const smoothEase = [0.22, 1, 0.36, 1];
+
+const features = [
+  {
+    title: "AI-Powered Solutions",
+    desc: "Automate workflows, unlock actionable insights, and elevate customer experiences with practical AI and intelligent chatbot integrations.",
+    icon: Brain,
+    topBar: "from-violet-500 to-fuchsia-500",
+    softBg: "bg-violet-50 text-violet-600",
+    iconHover: "group-hover:from-violet-500 group-hover:to-fuchsia-500",
+    borderHover: "hover:border-violet-200",
+    link: "/services/ai-chatbot-integration",
+    linkLabel: "Explore AI Solutions",
+  },
+  {
+    title: "Modern Web Development",
+    desc: "Fast, responsive websites and web apps built with React, Next.js, and MERN stack tailored to convert visitors into customers.",
+    icon: Code2,
+    topBar: "from-blue-500 to-cyan-500",
+    softBg: "bg-blue-50 text-blue-600",
+    iconHover: "group-hover:from-blue-500 group-hover:to-cyan-500",
+    borderHover: "hover:border-blue-200",
+    link: "/services/web-development",
+    linkLabel: "Explore Web Dev",
+  },
+  {
+    title: "Scalable Architecture",
+    desc: "Clean, modular engineering built to grow smoothly with your traffic, users, and business operations without compromising speed.",
+    icon: Layers,
+    topBar: "from-emerald-500 to-teal-500",
+    softBg: "bg-emerald-50 text-emerald-600",
+    iconHover: "group-hover:from-emerald-500 group-hover:to-teal-500",
+    borderHover: "hover:border-emerald-200",
+    link: "/services/custom-software-development",
+    linkLabel: "Explore Custom Software",
+  },
+  {
+    title: "Enterprise Security",
+    desc: "Secure authentication, hardened APIs, encrypted connections, and best-practice architecture to keep your data safe.",
+    icon: ShieldCheck,
+    topBar: "from-rose-500 to-orange-500",
+    softBg: "bg-rose-50 text-rose-600",
+    iconHover: "group-hover:from-rose-500 group-hover:to-orange-500",
+    borderHover: "hover:border-rose-200",
+    link: "/services",
+    linkLabel: "View Our Services",
+  },
+  {
+    title: "Lightning Fast Performance",
+    desc: "Optimized bundles, responsive imagery, and clean rendering strategies delivering crisp load times across mobile and desktop.",
+    icon: Rocket,
+    topBar: "from-amber-500 to-orange-500",
+    softBg: "bg-amber-50 text-amber-600",
+    iconHover: "group-hover:from-amber-500 group-hover:to-orange-500",
+    borderHover: "hover:border-amber-200",
+    link: "/services/seo-services",
+    linkLabel: "Explore Performance & SEO",
+  },
+  {
+    title: "24/7 Expert Support",
+    desc: "Dedicated post-launch guidance, timely updates, and dependable technical support whenever your business needs us.",
+    icon: Headphones,
+    topBar: "from-indigo-500 to-purple-500",
+    softBg: "bg-indigo-50 text-indigo-600",
+    iconHover: "group-hover:from-indigo-500 group-hover:to-purple-500",
+    borderHover: "hover:border-indigo-200",
+    link: "/contact",
+    linkLabel: "Talk to Our Team",
+  },
+];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.08,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      ease: smoothEase,
+    },
+  },
+};
 
 export default function WhyChooseUs() {
-  const features = [
-    {
-      title: "AI-Powered Solutions",
-      desc: "Leverage cutting-edge artificial intelligence and machine learning algorithms to automate processes, gain insights, and drive intelligent decision-making for your business.",
-      icon: <FaBrain className="w-12 h-12" />,
-      gradient: "from-purple-500 to-pink-500",
-    },
-    {
-      title: "Modern Web Development",
-      desc: "Build blazing-fast, responsive websites and web applications using React, Next.js, and modern frameworks that deliver exceptional user experiences.",
-      icon: <AiOutlineCode className="w-12 h-12" />,
-      gradient: "from-blue-500 to-cyan-500",
-    },
-    {
-      title: "Scalable Architecture",
-      desc: "Enterprise-grade solutions built to scale seamlessly as your business grows, handling increased traffic and data without compromising performance.",
-      icon: <AiOutlineCloudServer className="w-12 h-12" />,
-      gradient: "from-green-500 to-teal-500",
-    },
-    {
-      title: "Enterprise Security",
-      desc: "Bank-level security protocols, data encryption, and regular security audits to protect your valuable business and customer data from threats.",
-      icon: <FaShieldAlt className="w-12 h-12" />,
-      gradient: "from-red-500 to-orange-500",
-    },
-    {
-      title: "Lightning Fast Performance",
-      desc: "Optimized code, CDN integration, and advanced caching strategies ensuring sub-second load times and smooth user experiences across all devices.",
-      icon: <FaRocket className="w-12 h-12" />,
-      gradient: "from-yellow-500 to-orange-500",
-    },
-    {
-      title: "24/7 Expert Support",
-      desc: "Round-the-clock technical support from our team of experts, ensuring minimal downtime and rapid resolution of any issues that may arise.",
-      icon: <MdSupportAgent className="w-12 h-12" />,
-      gradient: "from-indigo-500 to-purple-500",
-    }
-  ];
-
-  const stats = [
-    { number: "500+", label: "Projects Delivered", icon: <FaChartLine />, delay: 0.1 },
-    { number: "98%", label: "Client Satisfaction", icon: <FaUsers />, delay: 0.2 },
-    { number: "50+", label: "Expert Developers", icon: <FaCrown />, delay: 0.3 },
-    { number: "24/7", label: "Support Available", icon: <MdSupportAgent />, delay: 0.4 }
-  ];
-
-  // Refs for scroll-triggered animations
-  const sectionRef = useRef(null);
-  const headerRef = useRef(null);
-  const statsRef = useRef(null);
-  const featuresRef = useRef(null);
-  const ctaRef = useRef(null);
-
-  // UseInView hooks with different thresholds for better UX
-  const isSectionInView = useInView(sectionRef, { once: false, amount: 0.1 });
-  const isHeaderInView = useInView(headerRef, { once: false, amount: 0.2 });
-  const isStatsInView = useInView(statsRef, { once: false, amount: 0.2 });
-  const isFeaturesInView = useInView(featuresRef, { once: false, amount: 0.1 });
-  const isCtaInView = useInView(ctaRef, { once: false, amount: 0.2 });
-
-  // Animation controls
-  const headerControls = useAnimation();
-  const statsControls = useAnimation();
-  const featuresControls = useAnimation();
-  const ctaControls = useAnimation();
-  const backgroundControls = useAnimation();
-
-  // Handle scroll animations with delays for both up and down scrolling
-  useEffect(() => {
-    if (isHeaderInView) {
-      headerControls.start("visible");
-    } else {
-      headerControls.start("hidden");
-    }
-  }, [isHeaderInView, headerControls]);
-
-  useEffect(() => {
-    if (isStatsInView) {
-      statsControls.start("visible");
-    } else {
-      statsControls.start("hidden");
-    }
-  }, [isStatsInView, statsControls]);
-
-  useEffect(() => {
-    if (isFeaturesInView) {
-      featuresControls.start("visible");
-    } else {
-      featuresControls.start("hidden");
-    }
-  }, [isFeaturesInView, featuresControls]);
-
-  useEffect(() => {
-    if (isCtaInView) {
-      ctaControls.start("visible");
-    } else {
-      ctaControls.start("hidden");
-    }
-  }, [isCtaInView, ctaControls]);
-
-  useEffect(() => {
-    if (isSectionInView) {
-      backgroundControls.start("animate");
-    } else {
-      backgroundControls.start("initial");
-    }
-  }, [isSectionInView, backgroundControls]);
-
-  // Animation variants with different delays for scroll up/down
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 60 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { 
-        duration: 0.7, 
-        ease: "easeOut",
-        delay: 0.2
-      }
-    }
-  };
-
-  const fadeInDown = {
-    hidden: { opacity: 0, y: -60 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { 
-        duration: 0.7, 
-        ease: "easeOut",
-        delay: 0.2
-      }
-    }
-  };
-
-  const fadeInLeft = {
-    hidden: { opacity: 0, x: -60 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { 
-        duration: 0.6, 
-        ease: "easeOut",
-        delay: 0.3
-      }
-    }
-  };
-
-  const fadeInRight = {
-    hidden: { opacity: 0, x: 60 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { 
-        duration: 0.6, 
-        ease: "easeOut",
-        delay: 0.3
-      }
-    }
-  };
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3,
-      }
-    }
-  };
-
-  const staggerItem = {
-    hidden: { opacity: 0, y: 40 },
-    visible: (custom) => ({
-      opacity: 1,
-      y: 0,
-      transition: { 
-        duration: 0.6, 
-        ease: "easeOut",
-        delay: custom * 0.1
-      }
-    })
-  };
-
-  const scaleUp = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { 
-        duration: 0.6, 
-        ease: "easeOut",
-        delay: 0.2
-      }
-    }
-  };
-
-  const zoomIn = {
-    hidden: { opacity: 0, scale: 0.5 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { 
-        duration: 0.5, 
-        ease: "easeOut",
-        delay: 0.1
-      }
-    }
-  };
-
-  // Background animation variants
-  const backgroundVariants = {
-    initial: { opacity: 0 },
-    animate: {
-      opacity: 1,
-      transition: { duration: 0.8, delay: 0.1 }
-    }
-  };
-
   return (
-    <section
-      ref={sectionRef}
-      className="relative py-14 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50"
-    >
-      {/* Animated Background Elements with scroll-based animation */}
-      <motion.div
-        variants={backgroundVariants}
-        initial="initial"
-        animate={backgroundControls}
-        className="absolute inset-0 overflow-hidden"
-      >
-        <motion.div
-          animate={isSectionInView ? {
-            x: [0, 40, -30, 0],
-            y: [0, -60, 30, 0],
-            scale: [1, 1.15, 0.85, 1],
-          } : {}}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        />
-        <motion.div
-          animate={isSectionInView ? {
-            x: [0, -40, 30, 0],
-            y: [0, 60, -30, 0],
-            scale: [1, 0.85, 1.15, 1],
-          } : {}}
-          transition={{ duration: 18, repeat: Infinity, ease: "linear", delay: 1 }}
-          className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        />
-        <motion.div
-          animate={isSectionInView ? {
-            x: [0, 30, -40, 0],
-            y: [0, -40, 50, 0],
-            scale: [1, 1.2, 0.8, 1],
-          } : {}}
-          transition={{ duration: 22, repeat: Infinity, ease: "linear", delay: 2 }}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        />
-      </motion.div>
+    <section className="relative pt-14 pb-12 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16 overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50">
+      {/* Subtle static ambient accents (GPU-friendly, zero repaint jank) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -right-32 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-orange-200/30 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 -left-32 w-80 sm:w-[28rem] h-80 sm:h-[28rem] rounded-full bg-blue-200/30 blur-3xl"
+      />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-<motion.div
-  ref={headerRef}
-  initial="hidden"
-  animate={headerControls}
-  variants={fadeInUp}
-  className="text-center mb-16"
->
-  <motion.p
-    variants={fadeInDown}
-    className="text-orange-500 font-semibold tracking-widest mb-3 uppercase text-lg md:text-xl"
-  >
-    Why Choose Us
-  </motion.p>
-
-  <motion.h2
-    variants={fadeInUp}
-    className="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight"
-  >
-    Transforming Ideas Into{" "}
-    <span className="text-orange-500">Digital Excellence</span>
-  </motion.h2>
-
-  
-</motion.div>
-
-
-        {/* Features Grid with scroll animation and staggered delays */}
         <motion.div
-          ref={featuresRef}
-          initial="hidden"
-          animate={featuresControls}
-          variants={staggerContainer}
-          className="grid gap-8 md:grid-cols-2 lg:grid-cols-3"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.6, ease: smoothEase }}
+          className="text-center max-w-3xl mx-auto mb-12 sm:mb-16"
         >
-          {features.map((feature, index) => (
-            <motion.div
-              key={index}
-              custom={index}
-              variants={staggerItem}
-              whileHover={{ y: -10 }}
-              className="group relative bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 cursor-pointer"
-            >
-              {/* Gradient Border Effect */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-r ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl`}
-                style={{ padding: '2px' }}
-              >
-                <div className="absolute inset-0 bg-white rounded-2xl"></div>
-              </div>
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200/80 text-orange-600 text-xs sm:text-sm font-semibold tracking-wider uppercase mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+            Why Choose Us
+          </span>
 
-              <div className="relative p-8">
-                {/* Icon Container */}
-                <motion.div
-                  whileHover={{ scale: 1.15, rotate: 8 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className={`mb-6 inline-flex p-4 rounded-2xl bg-gradient-to-r ${feature.gradient} text-white shadow-lg`}
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight">
+            Transforming Ideas Into{" "}
+            <span className="bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
+              Digital Excellence
+            </span>
+          </h2>
+
+          <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+            We combine clean engineering, modern design, and practical automation
+            to build digital products that help your business stand out and grow.
+          </p>
+        </motion.div>
+
+        {/* Features Grid */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
+        >
+          {features.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <motion.article
+                key={feature.title}
+                variants={cardVariants}
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.28, ease: smoothEase }}
+                className={`group relative bg-white rounded-2xl border border-slate-200/90 ${feature.borderHover} p-6 sm:p-7 shadow-sm hover:shadow-xl hover:shadow-slate-200/60 transition-[box-shadow,border-color] duration-300 flex flex-col h-full overflow-hidden`}
+              >
+                {/* Smooth top gradient bar */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${feature.topBar} origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out`}
+                />
+
+                {/* Icon Badge */}
+                <div
+                  className={`mb-5 w-14 h-14 rounded-2xl ${feature.softBg} flex items-center justify-center transition-all duration-300 ease-out group-hover:bg-gradient-to-br ${feature.iconHover} group-hover:text-white group-hover:scale-105 group-hover:shadow-lg`}
                 >
-                  {feature.icon}
-                </motion.div>
+                  <Icon className="w-6 h-6 transition-transform duration-300 ease-out group-hover:scale-110" />
+                </div>
 
                 {/* Title */}
-                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-cyan-600 transition-all duration-300">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2.5 group-hover:text-slate-950 transition-colors duration-200">
                   {feature.title}
                 </h3>
 
                 {/* Description */}
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed flex-1">
                   {feature.desc}
                 </p>
 
-                {/* Learn More Link */}
-                <motion.div
-                  initial={{ opacity: 0, x: -15 }}
-                  whileHover={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-4"
+                {/* Link */}
+                <Link
+                  to={feature.link}
+                  className="mt-5 pt-4 border-t border-slate-100 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 group-hover:text-orange-600 transition-colors duration-200"
                 >
-                  <a 
-                    href="#" 
-                    className="text-blue-600 font-semibold inline-flex items-center gap-1 hover:gap-2 transition-all duration-300"
-                    onClick={(e) => e.preventDefault()}
-                  >
-                    Learn More
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </a>
-                </motion.div>
-              </div>
-            </motion.div>
-          ))}
+                  <span>{feature.linkLabel}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                </Link>
+              </motion.article>
+            );
+          })}
         </motion.div>
 
-        {/* CTA Section with scroll animation */}
-<motion.div
-  ref={ctaRef}
-  initial="hidden"
-  animate={ctaControls}
-  variants={fadeInUp}
-  className="mt-20 text-center"
->
-  <motion.div
-    variants={scaleUp}
-    whileHover={{ scale: 1.02 }}
-    transition={{ type: "spring", stiffness: 200 }}
-    className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-3xl p-10 md:p-12 shadow-2xl"
-  >
-    <motion.h3
-      variants={fadeInDown}
-      className="text-2xl md:text-3xl font-bold text-white mb-4"
-    >
-      Ready to Grow Your Business Online?
-    </motion.h3>
+        {/* Bottom CTA Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.6, ease: smoothEase, delay: 0.1 }}
+          className="mt-14 sm:mt-16 lg:mt-20"
+        >
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-8 sm:p-10 lg:p-12 shadow-2xl shadow-slate-900/15">
+            {/* Soft accent glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-orange-500/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl"
+            />
 
-    <motion.p
-      variants={fadeInUp}
-      className="text-blue-100 mb-8 max-w-3xl mx-auto"
-    >
-      Partner with Creovate Technologies for professional website
-      development, SEO services, digital marketing, AI chatbot integration,
-      and custom software solutions designed to increase your online
-      visibility, automate customer interactions, generate quality leads,
-      and accelerate business growth.
-    </motion.p>
+            <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+              <div className="max-w-2xl text-center lg:text-left">
+                <h3 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                  Ready to Grow Your Business Online?
+                </h3>
+                <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Partner with Creovate Technologies for custom website development,
+                  SEO, digital marketing, AI chatbot integration, and software
+                  solutions designed to turn visitors into qualified leads.
+                </p>
+              </div>
 
-    <motion.div
-      variants={staggerContainer}
-      className="flex flex-wrap gap-4 justify-center"
-    >
-      <motion.a
-        variants={fadeInLeft}
-        whileHover={{ scale: 1.08, y: -3 }}
-        whileTap={{ scale: 0.97 }}
-        href="/contact"
-        className="px-8 py-3 bg-white text-blue-600 font-semibold rounded-full hover:shadow-lg transition-all duration-300 inline-block"
-      >
-        Get Free Consultation
-      </motion.a>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-end gap-3.5 shrink-0">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
+                >
+                  <span>Get Free Consultation</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
 
-      <motion.a
-  variants={fadeInRight}
-  whileHover={{ scale: 1.08, y: -3 }}
-  whileTap={{ scale: 0.97 }}
-  href="tel:9827373867"
-  className="px-8 py-3 bg-transparent border-2 border-white text-white font-semibold rounded-full hover:bg-white hover:text-blue-600 transition-all duration-300 inline-block"
->
-  Talk to Our Experts
-</motion.a>
-    </motion.div>
-  </motion.div>
-</motion.div>
+                <a
+                  href="tel:+919827373867"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 border border-white/20 text-white text-sm sm:text-base font-semibold hover:bg-white/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
+                >
+                  <Phone className="w-4 h-4" />
+                  <span>Talk to Our Experts</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

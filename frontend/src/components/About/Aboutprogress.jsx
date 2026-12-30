@@ -1,69 +1,66 @@
-import React, { useEffect, useRef } from 'react';
-import { MapPin, TrendingUp, Globe, Rocket, Zap, Award, CheckCircle, Sparkles, Star } from 'lucide-react';
+import {
+  CheckCircle2,
+  Globe,
+  MapPin,
+  Rocket,
+  TrendingUp,
+} from "lucide-react";
 
-const Aboutprogress = () => {
-  const milestones = [
+const milestones = [
   {
     year: "2024",
+    phase: "Phase 01",
     title: "Foundation of Creovate Technologies",
     description:
-      "Creovate Technologies was established in Bhubaneswar, Odisha with a vision to help businesses grow through website development, digital marketing, SEO, and custom software solutions. We successfully delivered our first business websites and digital transformation projects for local startups and SMEs.",
+      "Established in Bhubaneswar, Odisha with a vision to help businesses grow through website development, digital marketing, SEO, and custom software solutions.",
     icon: MapPin,
-    color: "from-orange-400 to-orange-600",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-200",
-    gradient: "orange",
+    iconBg: "bg-orange-50 text-orange-600 ring-1 ring-orange-200/80",
+    yearBadge: "bg-orange-500 text-white",
     achievements: [
-      "Company Founded",
+      "Founded in Bhubaneswar",
       "10+ Projects Delivered",
       "Local Business Clients",
     ],
   },
-
   {
     year: "2025",
+    phase: "Phase 02",
     title: "Technology & Service Expansion",
     description:
-      "Expanded our expertise beyond websites into mobile application development, MERN stack solutions, UI/UX design, AI chatbot integration, business automation, and custom software development. We started serving clients across multiple industries throughout India.",
+      "Expanded into mobile apps, MERN stack engineering, UI/UX design, AI chatbot integration, business automation, and custom software for clients across India.",
     icon: TrendingUp,
-    color: "from-orange-500 to-orange-500",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-200",
-    gradient: "orange",
+    iconBg: "bg-blue-50 text-blue-600 ring-1 ring-blue-200/80",
+    yearBadge: "bg-blue-600 text-white",
     achievements: [
       "AI Chatbot Solutions",
       "Mobile App Development",
       "50+ Successful Projects",
     ],
   },
-
   {
     year: "2026",
+    phase: "Phase 03",
     title: "Digital Growth & Automation",
     description:
-      "Focused on delivering advanced business automation systems, AI-powered customer support solutions, SEO-driven growth strategies, and scalable web applications. Our solutions helped businesses improve efficiency, generate quality leads, and strengthen their digital presence.",
+      "Focused on advanced business automation, AI-powered customer support, SEO-driven growth strategies, and scalable web applications that generate real leads.",
     icon: Rocket,
-    color: "from-orange-500 to-orange-500",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-200",
-    gradient: "orange",
+    iconBg: "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80",
+    yearBadge: "bg-emerald-600 text-white",
     achievements: [
       "Business Automation",
       "SEO Growth Solutions",
       "Enterprise Applications",
     ],
   },
-
   {
-    year: "2026 - Present",
+    year: "Present",
+    phase: "Phase 04",
     title: "Growing Across India",
     description:
-      "Today, Creovate Technologies continues to serve startups, businesses, and enterprises with website development, mobile applications, AI chatbot integration, SEO services, digital marketing, and custom software development solutions. Our mission remains focused on innovation, quality, and measurable business growth.",
+      "Serving startups, SMEs, and enterprises with web, mobile, AI chatbot, SEO, digital marketing, and custom software solutions focused on measurable growth.",
     icon: Globe,
-    color: "from-orange-500 to-orange-500",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-200",
-    gradient: "orange",
+    iconBg: "bg-violet-50 text-violet-600 ring-1 ring-violet-200/80",
+    yearBadge: "bg-violet-600 text-white",
     achievements: [
       "Pan India Clients",
       "AI & Automation Experts",
@@ -72,201 +69,91 @@ const Aboutprogress = () => {
   },
 ];
 
-  // Intersection Observer for scroll animations
-  useEffect(() => {
-    const observerOptions = {
-      threshold: 0.3,
-      rootMargin: "0px 0px -50px 0px"
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-visible');
-        }
-      });
-    }, observerOptions);
-
-    const elements = document.querySelectorAll('.timeline-card');
-    elements.forEach(el => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
+export default function Aboutprogress() {
   return (
-    <div className="relative bg-gradient-to-br from-white via-gray-50 to-white py-16 md:py-20 lg:py-24 overflow-hidden">
-     
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative bg-slate-50/70 border-y border-slate-100 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-16 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-10 md:mb-12">
-          <div className="inline-flex items-center gap-2 bg-orange-100 border border-orange-200 rounded-full px-4 py-1.5 mb-3">
-            <span className="text-orange-600 text-xs font-bold uppercase tracking-wider">OUR JOURNEY</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+          <span className="inline-flex items-center gap-2 bg-orange-50 border border-orange-200/80 rounded-full px-3.5 py-1.5 mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+            <span className="text-orange-600 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
+              Our Journey
+            </span>
+          </span>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
             The Path of{" "}
-            <span className="text-orange-500">
+            <span className="bg-gradient-to-r from-orange-500 to-amber-500 bg-clip-text text-transparent">
               Our Progress
             </span>
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
-            Explore the key technological epochs that define our corporate evolution
+          <p className="text-slate-600 mt-2.5 text-sm sm:text-base leading-relaxed">
+            Explore the key milestones that shaped our growth from Bhubaneswar
+            to serving businesses across India.
           </p>
         </div>
 
-        {/* 3D Timeline */}
+        {/* All 4 Milestones Grid (Always Visible, Zero Animation Stalls) */}
         <div className="relative">
-          {/* Vertical Line with 3D Effect */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-orange-500 via-orange-500 to-orange-500 h-full rounded-full hidden md:block shadow-lg"></div>
-          
-          {/* Glowing Nodes on Line */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 top-1/4 w-3 h-3 bg-orange-500 rounded-full hidden md:block shadow-lg shadow-orange-400 animate-pulse"></div>
-          <div className="absolute left-1/2 transform -translate-x-1/2 top-1/2 w-3 h-3 bg-orange-500 rounded-full hidden md:block shadow-lg shadow-orange-400 animate-pulse delay-300"></div>
-          <div className="absolute left-1/2 transform -translate-x-1/2 bottom-1/4 w-3 h-3 bg-orange-500 rounded-full hidden md:block shadow-lg shadow-orange-400 animate-pulse delay-700"></div>
+          {/* Subtle connecting timeline rail on large screens */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-orange-200 via-blue-200 to-violet-200"
+          />
 
-          {/* Milestones */}
-          {milestones.map((milestone, index) => (
-            <div key={index} className={`relative flex flex-col md:flex-row items-center mb-12 md:mb-16 last:mb-0 timeline-card opacity-0 transition-all duration-700 ease-out ${
-              index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-            }`}
-            style={{ transitionDelay: `${index * 150}ms` }}>
-              
-              {/* 3D Timeline Node */}
-              <div className="absolute left-1/2 transform -translate-x-1/2 z-10 hidden md:flex">
-                <div className="relative group">
-                  <div className={`w-14 h-14 bg-gradient-to-br ${milestone.color} rounded-2xl flex items-center justify-center shadow-2xl transform rotate-45 group-hover:rotate-90 transition-all duration-500 group-hover:scale-110`}>
-                    <milestone.icon className="w-6 h-6 text-white transform -rotate-45 group-hover:rotate-0 transition-transform duration-500" />
-                  </div>
-                  {/* 3D Shadow */}
-                  <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${milestone.color} blur-xl opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10`}></div>
-                </div>
-              </div>
-
-              {/* Mobile Timeline Node */}
-              <div className="md:hidden flex justify-center mb-4">
-                <div className={`w-14 h-14 bg-gradient-to-br ${milestone.color} rounded-2xl flex items-center justify-center shadow-2xl transform transition-transform duration-300 hover:scale-110`}>
-                  <milestone.icon className="w-6 h-6 text-white" />
-                </div>
-              </div>
-
-              {/* Content Cards with 3D Hover Effect */}
-              <div className={`w-full md:w-5/12 ${index % 2 === 0 ? 'md:pr-12' : 'md:pl-12'} transform perspective-1000`}>
-                <div className={`group bg-white rounded-2xl p-5 md:p-6 border-2 ${milestone.borderColor} shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 hover:rotate-x-2 cursor-pointer relative overflow-hidden`}>
-                  {/* Animated Gradient Border */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-                  
-                  {/* Year Badge with 3D */}
-                  <div className={`inline-flex items-center gap-2 ${milestone.bgColor} rounded-full px-4 py-1.5 mb-4 transform group-hover:scale-105 transition-transform duration-300 shadow-md`}>
-                    <Star className="w-3 h-3 text-yellow-500 animate-pulse" />
-                    <span className={`text-xs font-bold bg-gradient-to-r ${milestone.color} bg-clip-text text-transparent`}>
-                      {milestone.year}
+          <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
+            {milestones.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.year}
+                  className="group bg-white rounded-2xl border border-slate-200/90 hover:border-orange-200 shadow-sm hover:shadow-xl hover:shadow-slate-200/60 p-6 flex flex-col h-full transition-all duration-300 hover:-translate-y-1"
+                >
+                  {/* Top row: Icon + Year Pill */}
+                  <div className="flex items-center justify-between gap-3 mb-5">
+                    <div
+                      className={`w-11 h-11 rounded-2xl ${item.iconBg} flex items-center justify-center transition-transform duration-300 group-hover:scale-105 shrink-0`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide shadow-xs ${item.yearBadge}`}
+                    >
+                      {item.year}
                     </span>
                   </div>
-                  
-                  {/* Title */}
-                  <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-2">
-                    {milestone.title}
+
+                  {/* Phase & Title */}
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    {item.phase}
+                  </span>
+                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-2.5">
+                    {item.title}
                   </h3>
-                  
+
                   {/* Description */}
-                  <p className="text-sm text-gray-600 leading-relaxed mb-4">
-                    {milestone.description}
+                  <p className="text-sm text-slate-600 leading-relaxed mb-5">
+                    {item.description}
                   </p>
 
-                  
-
-                  {/* Interactive Button */}
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <div className="flex items-center justify-between text-xs text-gray-500 group-hover:text-blue-600 transition-colors duration-300">
-                      <div className="flex items-center gap-2">
-                        <Award className="w-3 h-3" />
-                        <span>Key Milestone Achieved</span>
-                      </div>
-                      <div className="transform group-hover:translate-x-1 transition-transform duration-300">
-                        <Zap className="w-3 h-3" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Empty spacer for alignment */}
-              <div className="hidden md:block w-5/12"></div>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom CTA with 3D Effect */}
-        <div className="mt-16 text-center">
-          <div className="inline-flex items-center gap-3 bg-gradient-to-r from-orange-600 to-orange-600 rounded-full px-6 py-3 shadow-2xl transform hover:scale-105 transition-all duration-300 cursor-pointer group">
-           
-            <span className="text-white font-semibold text-sm tracking-wide">Continuing our journey of excellence...</span>
-            <Award className="w-4 h-4 text-white group-hover:rotate-12 transition-transform duration-300" />
+                  {/* Achievements pinned cleanly to bottom */}
+                  <ul className="mt-auto pt-4 border-t border-slate-100 space-y-2">
+                    {item.achievements.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-slate-700"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(50px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        .timeline-card {
-          animation: fadeInUp 0.8s ease-out forwards;
-        }
-        
-        .animate-visible {
-          opacity: 1 !important;
-        }
-        
-        @keyframes float-slow {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          50% { transform: translateY(-20px) translateX(10px); }
-        }
-        
-        @keyframes float-medium {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          50% { transform: translateY(-15px) translateX(-10px); }
-        }
-        
-        @keyframes float-fast {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          50% { transform: translateY(-10px) translateX(15px); }
-        }
-        
-        .animate-float-slow {
-          animation: float-slow 6s ease-in-out infinite;
-        }
-        
-        .animate-float-medium {
-          animation: float-medium 4s ease-in-out infinite;
-        }
-        
-        .animate-float-fast {
-          animation: float-fast 3s ease-in-out infinite;
-        }
-        
-        .perspective-1000 {
-          perspective: 1000px;
-        }
-        
-        .hover\\:rotate-x-2:hover {
-          transform: rotateX(2deg);
-        }
-        
-        .hover\\:translate-z-10:hover {
-          transform: translateZ(10px);
-        }
-      `}</style>
-    </div>
+    </section>
   );
-};
-
-export default Aboutprogress;
+}

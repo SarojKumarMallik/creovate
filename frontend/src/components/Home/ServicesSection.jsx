@@ -8,12 +8,9 @@ import { FaRobot, FaWhatsapp } from "react-icons/fa";
 
 export default function ServicesSection() {
   return (
-    <section className="w-full bg-gray-50 py-12 sm:py-16 md:py-20 lg:py-24 px-4 sm:px-6 md:px-10 lg:px-20 flex flex-col items-center font-sans overflow-x-hidden overflow-y-visible min-w-0">
-     {/* Top Heading & Paragraph */}
-
-
-      {/* ========= New Split Section ========= */}
-<div className="mt-12 sm:mt-16 md:mt-20 w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-12 items-center min-w-0">
+    <section className="w-full bg-gray-50 py-12 sm:py-14 lg:py-16 px-4 sm:px-6 md:px-10 lg:px-20 flex flex-col items-center font-sans overflow-x-hidden overflow-y-visible min-w-0">
+      {/* ========= Split Section ========= */}
+<div className="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-12 items-center min-w-0">
   {/* Left Content */}
   <motion.div
     initial={{ opacity: 0, x: -50 }}

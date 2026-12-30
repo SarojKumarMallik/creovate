@@ -294,16 +294,16 @@ export default function ProjectDetail() {
                     ))}
                   </div>
                 )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                   {project.overviewFacts.map((fact) => (
                     <div
                       key={fact.label}
-                      className="rounded-2xl bg-gray-50 border border-gray-100 p-4 sm:p-5"
+                      className="rounded-xl sm:rounded-2xl bg-gray-50 border border-gray-100 p-3 sm:p-5 min-w-0"
                     >
-                      <p className="text-xs font-bold uppercase tracking-wider text-orange-600 mb-1">
+                      <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-orange-600 mb-1 break-words">
                         {fact.label}
                       </p>
-                      <p className="text-sm sm:text-base font-bold text-gray-900">
+                      <p className="text-xs sm:text-base font-bold text-gray-900 leading-snug break-words">
                         {fact.value}
                       </p>
                     </div>
@@ -320,7 +320,7 @@ export default function ProjectDetail() {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
                   viewport={{ once: true }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+                  className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
                 >
                   {[
                     { icon: Building2, label: "Client", value: project.client },
@@ -336,7 +336,7 @@ export default function ProjectDetail() {
                     .map(({ icon: MetaIcon, label, value }) => (
                       <div
                         key={label}
-                        className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-start gap-3.5"
+                        className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm p-3.5 sm:p-5 flex items-start gap-2.5 sm:gap-3.5 min-w-0"
                       >
                         <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center text-orange-500 shrink-0">
                           <MetaIcon className="w-5 h-5" />

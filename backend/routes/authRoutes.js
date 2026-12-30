@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import express from "express";
 import {
   ACCESS_COOKIE_NAME,
@@ -7,15 +8,21 @@ import {
   parseDurationToSeconds,
   signJwt,
   verifyJwt,
-  verifyPassword,
 } from "../utils/auth.js";
 import { requireAdminAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
+const safePasswordEquals = (input = "", expected = "") => {
+  if (!input || !expected) return false;
+  const a = crypto.createHash("sha256").update(String(input)).digest();
+  const b = crypto.createHash("sha256").update(String(expected)).digest();
+  return crypto.timingSafeEqual(a, b);
+};
+
 const getAuthConfig = () => ({
   adminEmail: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
-  adminPasswordHash: process.env.ADMIN_PASSWORD_HASH || "",
+  adminPassword: process.env.ADMIN_PASSWORD || "",
   jwtSecret: process.env.JWT_SECRET || "",
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET || "",
   accessTtl: parseDurationToSeconds(process.env.JWT_EXPIRES_IN, 15 * 60),
@@ -41,9 +48,9 @@ router.post("/login", (req, res) => {
   }
 
   const config = getAuthConfig();
-  if (!config.adminEmail || !config.adminPasswordHash || !config.jwtSecret) {
+  if (!config.adminEmail || !config.adminPassword || !config.jwtSecret) {
     console.error(
-      "Admin login unavailable: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, or JWT_SECRET missing."
+      "Admin login unavailable: ADMIN_EMAIL, ADMIN_PASSWORD, or JWT_SECRET missing."
     );
     return res.status(503).json({
       success: false,
@@ -53,7 +60,7 @@ router.post("/login", (req, res) => {
 
   // Constant-time checks; generic error message prevents account enumeration
   const emailMatches = email === config.adminEmail;
-  const passwordMatches = verifyPassword(password, config.adminPasswordHash);
+  const passwordMatches = safePasswordEquals(password, config.adminPassword);
 
   if (!emailMatches || !passwordMatches) {
     return res.status(401).json({
